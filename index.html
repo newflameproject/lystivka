@@ -230,7 +230,7 @@ dialog::backdrop{background:#0008}
 dialog img{max-height:60vh;margin:14px auto}
 </style>
 <dialog id="dlg" aria-label="Готова листівка"><p>Натисніть на картинку правою кнопкою миші або утримуйте її пальцем, щоб зберегти.</p><img id="dimg" alt="Готова листівка"><button type="button" class="btn" id="dclose">Закрити</button></dialog>
-<script src="patterns-3.js"></script>
+<script src="patterns-4.js"></script>
 <script>
 {
 const $ = id => document.getElementById(id);
@@ -269,7 +269,7 @@ let demo = null;
 const st = { msg: 'Веселих свят!', frame: innerWidth > innerHeight ? 'A' : 'B', pal: 0, rot: 0, paper: 0 };
 const load = s => { if (s && typeof s === 'object') for (const k in st) if (typeof s[k] === typeof st[k]) st[k] = s[k];
   st.pal = PALETTES[st.pal] ? st.pal : 0; st.paper = PAPERS[st.paper] ? st.paper : 0; if (!FRAMES.some(f => f.id === st.frame)) st.frame = 'B'; st.msg = clean(st.msg); };
-const keep = () => { try { localStorage.setItem('lystivka', JSON.stringify(demo ? { ...st, msg: TALK[0] } : st)); } catch (e) {} };
+const keep = () => { try { localStorage.setItem('lystivka', JSON.stringify(demo ? { ...st, msg: demo.own } : st)); } catch (e) {} };
 
 const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
 const lum = c => { const [r, g, b] = c.map(v => (v /= 255) <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4); return .2126 * r + .7152 * g + .0722 * b; };
@@ -341,16 +341,18 @@ const type = () => { const { g, k, full, bare, n } = demo, c = $('card'), x = c.
     cx = end; cy = y; });
   x.clip(); x.drawImage(full, 0, 0); x.restore();
   C.display = 'block'; C.left = (cx + .05 * g.f) * k + 'px'; C.top = (cy - .76 * g.f) * k + 'px'; C.width = Math.max(2, .035 * g.f * k) + 'px'; C.height = .82 * g.f * k + 'px'; C.background = textInks()[0]; };
-const talk = async () => { const me = demo = { n: 1e3 }, ready = () => new Promise(r => { me.ready = r; draw(); });
+const talk = async () => { const me = demo = { n: 1e3, own: st.msg.trim() ? st.msg : TALK[0] }, ready = () => new Promise(r => { me.ready = r; draw(); });
   const nap = async ms => { await new Promise(r => setTimeout(r, ms)); while (demo === me && (document.hidden || $('home').hidden || scrollY > innerHeight / 2)) await new Promise(r => setTimeout(r, 300)); return demo === me; };
-  await ready(); if (!await nap(2000)) return;
+  await ready(); if (!await nap(1300)) return;
   for (let i = TALK.indexOf(st.msg) + 1; ; i++) {
+    if (calm.matches) { $('msg').value = st.msg = TALK[i % TALK.length]; me.n = 1e3; await ready(); if (!await nap(3000)) return; continue; } // вимкнено рух у системі: привітання просто змінюються
     while (me.n > 0) { me.n--; type(); if (!await nap(26)) return; }
     if (!await nap(260)) return;
     $('msg').value = st.msg = TALK[i % TALK.length]; me.n = 0; await ready();
     while (me.n < me.total) { me.n++; type(); if (!await nap(60 + Math.random() * 50)) return; }
     if (!await nap(2100)) return; } };
-const hush = () => { if (!demo) return; demo = null; $('caret').style.display = 'none'; $('msg').value = st.msg; draw(); };
+const hush = () => { if (!demo) return; st.msg = demo.own; demo = null; // повертаємо текст, який людина писала раніше
+  $('caret').style.display = 'none'; $('msg').value = st.msg; draw(); };
 const HINT = $('hint').textContent; let ht = 0;
 const say = (t, ms = 5000) => { $('hint').textContent = t; clearTimeout(ht); if (ms) ht = setTimeout(() => { $('hint').textContent = HINT; }, ms); };
 const change = () => { draw(); keep(); };
@@ -376,7 +378,7 @@ const give = async (blob, name) => {
   if (dl === null) return 'fail';
   const u = URL.createObjectURL(blob), a = document.createElement('a'); a.href = u; a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 9e3); return 'ok'; };
 let shown = '';
-$('save').addEventListener('click', async () => { const b = $('save'); b.disabled = true; say('Друкуємо…', 0); await new Promise(r => setTimeout(r, 30));
+$('save').addEventListener('click', async () => { const b = $('save'); b.disabled = true; if (demo && !TALK.includes(demo.own)) hush(); say('Друкуємо…', 0); await new Promise(r => setTimeout(r, 30));
   const P = pat(), c = document.createElement('canvas'); print(c, Math.round(2480 * P.w / Math.max(P.w, P.h))); baseKey = '';
   const blob = await new Promise(r => c.toBlob(r, 'image/png')), res = await give(blob, 'Різдвяна листівка.png');
   say(res === 'ok' ? 'Готово. Можна друкувати' + (P.w / P.h > 1.9 ? ' як євролистівку, 21 × 10 см' : ' до формату А5') : HINT);
@@ -420,7 +422,7 @@ const route = () => { if (location.hash === '#dyzainer') return location.replace
 addEventListener('hashchange', route);
 const ro = new ResizeObserver(draw); ro.observe($('stage'));
 
-const start = d => { try { load(JSON.parse(localStorage.getItem('lystivka') || 'null')); } catch (e) {} load(d); $('msg').value = st.msg; route(); document.fonts.load('60px Myron', 'Веселих').then(() => { draw(); if (TALK.includes(st.msg) && !calm.matches) talk(); }, draw); };
+const start = d => { try { load(JSON.parse(localStorage.getItem('lystivka') || 'null')); } catch (e) {} load(d); $('msg').value = st.msg; route(); document.fonts.load('60px Myron', 'Веселих').then(() => { draw(); if (document.activeElement !== $('msg')) talk(); }, draw); };
 window.claude?.hot?.snapshot?.(() => st);
 window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data);
 }
