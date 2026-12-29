@@ -11,12 +11,11 @@ const PALETTES = [
   { n: 'Ялина і слива', c: ['#4c7861', '#755354'] },
   { n: 'Синь і пшениця', c: ['#325f77', '#ad825e'] },
 ];
-const PAPERS = [{ n: 'Рожевий, як на листівках', c: [237, 210, 184] }, { n: 'Пісочний', c: [214, 182, 144] }, { n: 'Світлий', c: [245, 236, 217] }];
-const FRAMES = [{ id: 'B', n: 'Свічки та ялина' }, { id: 'A', n: 'Квіти й листя' }];
-const GREET = ['Веселих свят!', 'З Різдвом Христовим!', 'Христос народився! Славімо Його!', 'Щедрий вечір, добрий вечір!', 'Миру вашому дому'];
+const PAPERS = [[237, 210, 184], [245, 236, 217]];
+const FRAMES = [{ id: 'B', n: 'Свічки та ялина' }, { id: 'A', n: 'Квіти й листя' }]; // нову рамку додати в patterns.js і сюди
 const CARDS = [
   ['veselyh', 'Веселих свят!', 'Втеча до Єгипту: вохра, блакить і чорнило.'],
-  ['vyfleyem', 'У Вифлеємі нині новина', 'Звідси прийшла рамка «Квіти й листя».'],
+  ['vyfleyem', 'У Вифлеємі нині новина', 'Звідси рамка «Квіти й листя».'],
   ['koliada', 'З колядою', 'Колядники з козою. Звідси рамка «Свічки та ялина».'],
   ['nebo', 'Небо і земля нині торжествують', 'Просфора в староукраїнському домі.'],
   ['hospodar', 'Вийди, вийди, господарю, подивися на отарю', 'Поруч із підписом цифри 46.'],
@@ -37,18 +36,16 @@ const LIFE = [
 ];
 
 /* ---------- стан ---------- */
-const st = { msg: 'Веселих свят!', sign: '', frame: 'B', pal: 0, rot: 0, ink: 'two', paper: 0, size: 100 };
+const st = { msg: 'Веселих свят!', frame: 'B', pal: 0, rot: 0, paper: 0 };
 const load = s => { if (s && typeof s === 'object') for (const k in st) if (typeof s[k] === typeof st[k]) st[k] = s[k];
-  st.pal = PALETTES[st.pal] ? st.pal : 0; st.paper = PAPERS[st.paper] ? st.paper : 0; if (!PATTERNS[st.frame]) st.frame = 'B'; };
-try { load(JSON.parse(localStorage.getItem('lystivka') || 'null')); } catch (e) {}
+  st.pal = PALETTES[st.pal] ? st.pal : 0; st.paper = PAPERS[st.paper] ? st.paper : 0; if (!FRAMES.some(f => f.id === st.frame)) st.frame = 'B'; st.msg = clean(st.msg); };
 const keep = () => { try { localStorage.setItem('lystivka', JSON.stringify(st)); } catch (e) {} };
-window.claude?.hot?.snapshot?.(() => st);
 
-const cols = () => { const c = PALETTES[st.pal].c; return c.map((_, i) => c[(i + st.rot) % c.length]); };
 const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
 const lum = c => { const [r, g, b] = c.map(v => (v /= 255) <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4); return .2126 * r + .7152 * g + .0722 * b; };
-const roles = () => { const o = cols(); return { teal: o[0], rust: o[1], plum: o[2] || o[1] }; };
-const darkFirst = () => [...PALETTES[st.pal].c].sort((a, b) => lum(rgb(a)) - lum(rgb(b)));
+const roles = () => { const c = PALETTES[st.pal].c, o = c.map((_, i) => c[(i + st.rot) % c.length]); return { teal: o[0], rust: o[1], plum: o[2] || o[1] }; };
+// два кольори напису: темніші з палітри; заблідий на цьому папері замінює чорнило
+const textInks = () => { const bg = lum(PAPERS[st.paper]) + .05, o = [...PALETTES[st.pal].c].sort((a, b) => lum(rgb(a)) - lum(rgb(b))).slice(0, 2).map(h => bg / (lum(rgb(h)) + .05) < 2.2 ? INK : h); return o; };
 
 /* ---------- шум ---------- */
 const N = 256, seed = s => () => (s = Math.imul(s ^ s >>> 15, 1 | s), s ^= s + Math.imul(s ^ s >>> 7, 61 | s), ((s ^ s >>> 14) >>> 0) / 4294967296);
@@ -63,79 +60,56 @@ const at = (n, x, y) => n[((y | 0) & 255) * N + ((x | 0) & 255)];
 
 const sm = (n, x, y) => { const i = Math.floor(x), j = Math.floor(y), u = x - i, v = y - j; return (at(n, i, j) * (1 - u) + at(n, i + 1, j) * u) * (1 - v) + (at(n, i, j + 1) * (1 - u) + at(n, i + 1, j + 1) * u) * v; };
 
-/* ---------- папір: рівний тон ---------- */
-let paperKey = '', paperData = null;
-const paper = (W, H) => {
-  const key = [W, H, st.paper].join(); if (key === paperKey) return paperData;
-  const im = new ImageData(W, H), b = PAPERS[st.paper].c;
-  new Uint32Array(im.data.buffer).fill(255 << 24 | b[2] << 16 | b[1] << 8 | b[0]);
-  paperKey = key; return paperData = im; };
-
 /* ---------- напис ---------- */
 const OK = /[абвгґдеєжзиіїйклмнопрстуфхцчшщьюя .,:;!?\-–—'’ʼ"“”„…\n]/i;
-const clean = t => [...t.replace(/«/g, '„').replace(/»/g, '”').replace(/\r/g, '')].filter(c => OK.test(c)).join('');
-const wrap = (x, t, w) => { const out = []; for (const para of t.split('\n')) { let l = ''; for (const word of para.split(/\s+/).filter(Boolean)) { const n = l ? l + ' ' + word : word; if (l && x.measureText(n).width > w) { out.push(l); l = word; } else l = n; } out.push(l); }
-  while (out.length && !out[0]) out.shift(); while (out.length && !out.at(-1)) out.pop(); return out; };
-const LH = 1.2;
-const fit = (x, t, w, h, max) => { let lo = 20, hi = max, best = null; for (let i = 0; i < 14; i++) { const f = (lo + hi) / 2; x.font = `${f}px Myron`; const L = wrap(x, t, w), wide = Math.max(0, ...L.map(l => x.measureText(l).width)), tall = ((L.length - 1) * LH + 1) * f; if (wide <= w && tall <= h) { best = { f, L }; lo = f; } else hi = f; }
-  if (!best) { x.font = '20px Myron'; best = { f: 20, L: wrap(x, t, w) }; } return best; };
-const line = (x, t, cx, y) => { const m = x.measureText(t); x.fillText(t, cx - (m.actualBoundingBoxRight - m.actualBoundingBoxLeft) / 2, y); };
+function clean(t) { return [...t.replace(/«/g, '„').replace(/»/g, '”').replace(/\r/g, '')].filter(c => OK.test(c)).join('').replace(/ {2,}/g, ' '); }
+const LH = 1.2, meas = document.createElement('canvas').getContext('2d');
+const setFont = (x, f) => { x.font = `${f}px Myron`; x.fontKerning = 'normal'; };
+const lines = (t, f, w) => { setFont(meas, f); const out = []; for (const para of t.split('\n')) { let l = ''; for (const word of para.split(/ +/).filter(Boolean)) { const n = l ? l + ' ' + word : word; if (l && meas.measureText(n).width > w) { out.push(l); l = word; } else l = n; } if (l && para.endsWith(' ')) l += ' '; out.push(l); } return out; };
+// найбільший кегль, з яким текст уміщається в рамку; ті самі числа отримує поле вводу
+const layout = () => { const [x0, y0, x1, y1] = PATTERNS[st.frame].box, w = x1 - x0, h = y1 - y0, t = st.msg || $('msg').placeholder; let lo = 20, hi = 400, L = lines(t, lo, w);
+  for (let i = 0; i < 13; i++) { const f = (lo + hi) / 2, l = lines(t, f, w); if (l.length * LH * f <= h && l.every(v => meas.measureText(v).width <= w * .985)) { lo = f; L = l; } else hi = f; }
+  const f = Math.floor(lo); return { f, L: lines(t, f, w), top: (h - L.length * LH * f) / 2 - .06 * f, x0, y0, w, h }; };
 
-const drawInk = (x, P) => {
-  const c = roles(); x.lineWidth = 11; x.lineJoin = 'round'; x.lineCap = 'round';
-  for (const k in P.p) { const q = new Path2D(P.p[k]), col = c[k.replace('F', '')]; x.strokeStyle = x.fillStyle = col; if (k.endsWith('F')) x.fill(q); x.stroke(q); }
-  const [x0, y0, x1, y1] = P.box, w = x1 - x0, cx = (x0 + x1) / 2, msg = clean(st.msg), sg = clean(st.sign).replace(/\n/g, ' ').trim();
-  const df = darkFirst(), two = st.ink === 'two', c1 = two ? df[0] : st.ink === 'ink' ? INK : PALETTES[st.pal].c[+st.ink] || df[0], c2 = two ? df[1] : c1;
-  x.textAlign = 'left'; x.textBaseline = 'alphabetic';
-  let bottom = y1;
-  if (sg) { let s = 92; x.font = `${s}px Myron`; const m = x.measureText(sg).width; if (m > w * .92) s *= w * .92 / m; x.font = `${s}px Myron`; x.fillStyle = c2; line(x, sg, cx, y1 - 20); bottom = y1 - 220; }
-  const { f, L } = fit(x, msg, w, bottom - y0, 420); const F = f * st.size / 100; x.font = `${F}px Myron`;
-  let y = (y0 + bottom) / 2 - ((L.length - 1) * LH * F) / 2 + F * .35;
-  L.forEach((l, i) => { x.fillStyle = i % 2 ? c2 : c1; line(x, l, cx, y); y += LH * F; }); };
+/* ---------- друк: ледь нерівні краї, фарба суцільна ---------- */
+const press = (out, W, H, s, [x0, y0, x1, y1], paint) => {
+  const X0 = Math.max(0, x0 * s | 0), Y0 = Math.max(0, y0 * s | 0), w = Math.min(W, Math.ceil(x1 * s)) - X0, h = Math.min(H, Math.ceil(y1 * s)) - Y0;
+  const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d', { willReadFrequently: true }); x.setTransform(s, 0, 0, s, -X0, -Y0); paint(x);
+  const a = x.getImageData(0, 0, w, h).data, o = out.data;
+  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const u = (i + X0) / s, v = (j + Y0) / s;
+    const sx = Math.round(i + (sm(nA, u / 3.4, v / 3.4) * 3.6 + sm(nC, u / 3.7, v / 3.7) * 1.8) * s), sy = Math.round(j + (sm(nB, u / 3.4, v / 3.4) * 3.6 + sm(nC, v / 3.7 + 90, u / 3.7) * 1.8) * s);
+    if (sx < 0 || sy < 0 || sx >= w || sy >= h) continue; const q = (sy * w + sx) * 4, k = a[q + 3] / 255; if (!k) continue;
+    const p = ((j + Y0) * W + i + X0) * 4; for (let n = 0; n < 3; n++) o[p + n] = o[p + n] * (1 - k) + a[q + n] * k; } };
+const paintFrame = x => { const c = roles(), P = PATTERNS[st.frame]; x.lineWidth = 11; x.lineJoin = x.lineCap = 'round';
+  for (const k in P.p) { const q = new Path2D(P.p[k]); x.strokeStyle = x.fillStyle = c[k.replace('F', '')]; if (k.endsWith('F')) x.fill(q); x.stroke(q); } };
+const paintText = g => x => { setFont(x, g.f); x.textAlign = 'center'; const c = textInks(); let n = 0; g.L.forEach((l, i) => { if (!l) return; x.fillStyle = c[n++ % 2]; x.fillText(l, g.x0 + g.w / 2, g.y0 + g.top + (1.01 + i * LH) * g.f); }); };
+let baseKey = '', base = null; // папір із рамкою не перемальовуємо на кожну літеру
+const print = (cv, W) => { const P = PATTERNS[st.frame], s = W / P.w, H = Math.round(P.h * s), key = [W, st.frame, st.pal, st.rot, st.paper].join();
+  if (key !== baseKey) { base = new ImageData(W, H); const b = PAPERS[st.paper]; new Uint32Array(base.data.buffer).fill(255 << 24 | b[2] << 16 | b[1] << 8 | b[0]); press(base, W, H, s, [0, 0, P.w, P.h], paintFrame); baseKey = key; }
+  const out = new ImageData(new Uint8ClampedArray(base.data), W, H), g = layout(), m = 90; if (st.msg.trim()) press(out, W, H, s, [g.x0 - m, g.y0 - m, g.x0 + g.w + m, g.y0 + g.h + m], paintText(g));
+  cv.width = W; cv.height = H; cv.getContext('2d').putImageData(out, 0, 0); return g; };
 
-/* ---------- друк: ледь нерівні краї, як у плаского друку; фарба суцільна ---------- */
-const print = (cv, long) => {
-  const P = PATTERNS[st.frame], s = long / Math.max(P.w, P.h), W = Math.round(P.w * s), H = Math.round(P.h * s);
-  const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d', { willReadFrequently: true }); x.scale(s, s); drawInk(x, P);
-  const a = x.getImageData(0, 0, W, H).data, pp = paper(W, H), out = new ImageData(new Uint8ClampedArray(pp.data), W, H), o = out.data;
-  for (let y = 0, p = 0; y < H; y++) for (let X = 0; X < W; X++, p += 4) {
-    const u = X / s, v = y / s;
-    const dx = (sm(nA, u / 3.4, v / 3.4) * 3.6 + sm(nC, u / 3.7, v / 3.7) * 1.8) * s, dy = (sm(nB, u / 3.4, v / 3.4) * 3.6 + sm(nC, v / 3.7 + 90, u / 3.7) * 1.8) * s;
-    const sx = Math.round(X + dx), sy = Math.round(y + dy); if (sx < 0 || sy < 0 || sx >= W || sy >= H) continue;
-    const q = (sy * W + sx) * 4, al = a[q + 3]; if (!al) continue;
-    const k = al / 255;
-    const t = 1 + at(nD, u / 11, v / 11) * .05;
-    for (let i = 0; i < 3; i++) o[p + i] = o[p + i] * (1 - k) + a[q + i] * t * k;
-  }
-  cv.width = W; cv.height = H; cv.getContext('2d').putImageData(out, 0, 0); };
-
+/* ---------- екран ---------- */
 let pend = 0;
-const draw = () => { cancelAnimationFrame(pend); pend = requestAnimationFrame(() => { print($('card'), 1160); $('card').setAttribute('aria-label', 'Ваша листівка: ' + clean(st.msg)); }); };
+const draw = () => { cancelAnimationFrame(pend); pend = requestAnimationFrame(() => {
+  const P = PATTERNS[st.frame], r = $('stage').getBoundingClientRect(); if (r.width < 40 || r.height < 40) return;
+  const cw = Math.floor(Math.min(r.width, r.height * P.w / P.h)), k = cw / P.w; $('wrap').style.width = cw + 'px'; $('wrap').style.height = Math.round(P.h * k) + 'px';
+  const g = print($('card'), Math.round(cw * Math.min(2, devicePixelRatio || 1))), t = $('msg').style, c = textInks()[0];
+  t.left = g.x0 * k + 'px'; t.width = g.w * k + 'px'; t.top = g.y0 * k + 'px'; t.height = g.h * k + 'px'; t.paddingTop = Math.max(0, g.top * k) + 'px'; t.fontSize = g.f * k + 'px'; t.caretColor = c; t.setProperty('--ph', c + '70'); }); };
+const HINT = $('hint').textContent; let ht = 0;
+const say = (t, ms = 5000) => { $('hint').textContent = t; clearTimeout(ht); if (ms) ht = setTimeout(() => { $('hint').textContent = HINT; }, ms); };
+const change = () => { draw(); keep(); };
 
-/* ---------- керування ---------- */
-const esc = s => s.replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
-const thumb = id => { const P = PATTERNS[id], c = roles(); return `<svg viewBox="0 0 ${P.w} ${P.h}" aria-hidden="true">${Object.entries(P.p).map(([k, d]) => { const v = c[k.replace('F', '')]; return `<path d="${d}" fill="${k.endsWith('F') ? v : 'none'}" stroke="${v}" stroke-width="22"/>`; }).join('')}</svg>`; };
-const ui = () => {
-  const c = PALETTES[st.pal].c;
-  $('frames').innerHTML = FRAMES.map(f => `<button type="button" id="fr-${f.id}" data-frame="${f.id}" aria-pressed="${st.frame === f.id}" aria-label="${f.n}" title="${f.n}">${thumb(f.id)}</button>`).join('') + '<div>Скоро</div><div>Скоро</div>';
-  $('pals').innerHTML = PALETTES.map((p, i) => `<button type="button" id="pal-${i}" data-pal="${i}" aria-pressed="${st.pal === i}" aria-label="${p.n}" title="${p.n}">${p.c.map(k => `<i style="background:${k}"></i>`).join('')}</button>`).join('');
-  $('inks').innerHTML = [['two', 'Рядки у два кольори', ''], ...c.map((k, i) => ['' + i, '', k]), ['ink', 'Чорнило', INK]].map(([v, n, k], i) => `<button type="button" class="opt" id="ink-${v}" data-ink="${v}" aria-pressed="${st.ink === v}" ${n ? '' : `aria-label="Колір ${i}"`}>${k ? `<i style="background:${k}"></i>` : ''}${n}</button>`).join('');
-  $('papers').innerHTML = PAPERS.map((p, i) => `<button type="button" class="opt" id="pap-${i}" data-paper="${i}" aria-pressed="${st.paper === i}"><i style="background:rgb(${p.c});box-shadow:0 0 0 1px #2a222666"></i>${p.n}</button>`).join('');
-  const bad = [...new Set([...(st.msg + st.sign).replace(/[«»\r]/g, '')].filter(ch => !OK.test(ch)))];
-  $('note').textContent = bad.length ? `Цих знаків у шрифті ще немає, тож на листівці їх не буде: ${bad.slice(0, 8).join(' ')}. Рік можна написати словами.` : '';
-};
-const up = () => { const id = document.activeElement?.id; ui(); if (id && document.activeElement?.id !== id) $(id)?.focus({ preventScroll: true }); draw(); keep(); };
-const sync = () => { $('msg').value = st.msg; $('sign').value = st.sign; $('size').value = st.size; };
-
-$('chips').innerHTML = GREET.map(g => `<button type="button" data-g="${esc(g)}">${esc(g)}</button>`).join('');
-$('form').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
-  if (d.g) { st.msg = d.g; sync(); } else if (d.frame) st.frame = d.frame; else if (d.pal) { st.pal = +d.pal; st.rot = 0; if (st.ink !== 'ink') st.ink = 'two'; } else if (d.ink) st.ink = d.ink; else if (d.paper) st.paper = +d.paper;
-  else if (b.id === 'swap') st.rot = (st.rot + 1) % PALETTES[st.pal].c.length;
-  else if (b.id === 'lucky') { const r = n => Math.random() * n | 0; let p; do p = r(PALETTES.length); while (p === st.pal); st.pal = p; st.rot = r(PALETTES[p].c.length); st.frame = FRAMES[r(FRAMES.length)].id; st.paper = r(PAPERS.length); st.ink = 'two'; } else return;
-  up(); });
-$('msg').addEventListener('input', e => { st.msg = e.target.value; up(); });
-$('sign').addEventListener('input', e => { st.sign = e.target.value; up(); });
-$('size').addEventListener('input', e => { st.size = +e.target.value; draw(); keep(); });
+$('msg').addEventListener('input', e => { const el = e.target, v = el.value; if (e.isComposing && clean(v) === v) { st.msg = v; return change(); }
+  const c = clean(v); if (c !== v) { const p = clean(v.slice(0, el.selectionStart)).length; el.value = c; el.setSelectionRange(p, p); if ([...v].some(ch => !OK.test(ch) && !'«»\r'.includes(ch))) say('Цей шрифт знає лише українські літери й розділові знаки'); }
+  st.msg = c; change(); });
+let fresh = true; $('msg').addEventListener('focus', e => { if (fresh && st.msg === 'Веселих свят!') setTimeout(() => e.target.select()); fresh = false; });
+$('msg').addEventListener('blur', e => { const t = st.msg.replace(/ +(?=\n|$)/g, ''); if (t !== st.msg) { e.target.value = st.msg = t; change(); } });
+$('wrap').addEventListener('click', e => { if (e.target !== $('msg')) $('msg').focus({ preventScroll: true }); });
+const turn = d => { const i = FRAMES.findIndex(f => f.id === st.frame); const f = FRAMES[(i + d + FRAMES.length) % FRAMES.length]; st.frame = f.id; say('Рамка „' + f.n + '”', 2500); change(); };
+$('prev').addEventListener('click', () => turn(-1)); $('next').addEventListener('click', () => turn(1));
+$('lucky').addEventListener('click', () => { const r = n => Math.random() * n | 0; let p; do p = r(PALETTES.length); while (p === st.pal); st.pal = p; st.rot = r(PALETTES[p].c.length); st.paper = r(PAPERS.length); change(); });
+addEventListener('keydown', e => { if ($('home').hidden || e.target === $('msg') || e.altKey || e.ctrlKey || e.metaKey) return; if (e.key === 'ArrowLeft') turn(-1); if (e.key === 'ArrowRight') turn(1); });
 
 /* ---------- збереження ---------- */
 let dl; // undefined: звичайний сайт; null: недоступно; об'єкт: Claude
@@ -145,25 +119,28 @@ const give = async (blob, name) => {
   if (dl === null) return 'fail';
   const u = URL.createObjectURL(blob), a = document.createElement('a'); a.href = u; a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 9e3); return 'ok'; };
 let shown = '';
-$('form').addEventListener('submit', async e => { e.preventDefault(); const b = $('save'); b.disabled = true; $('saved').textContent = 'Друкуємо…';
-  await new Promise(r => setTimeout(r, 30));
-  const c = document.createElement('canvas'); print(c, 2480);
-  const blob = await new Promise(r => c.toBlob(r, 'image/png')); const res = await give(blob, 'Різдвяна листівка.png');
-  $('saved').textContent = res === 'ok' ? 'Готово. Картинка вистачить для друку на аркуші А5.' : '';
-  if (res === 'fail') { if (shown) URL.revokeObjectURL(shown); shown = URL.createObjectURL(blob); $('dimg').src = shown; $('dtext').textContent = 'Натисніть на картинку правою кнопкою миші або утримуйте її пальцем, щоб зберегти.'; $('dlg').showModal(); }
+$('save').addEventListener('click', async () => { const b = $('save'); b.disabled = true; say('Друкуємо…', 0); await new Promise(r => setTimeout(r, 30));
+  const P = PATTERNS[st.frame], c = document.createElement('canvas'); print(c, Math.round(2480 * P.w / Math.max(P.w, P.h))); baseKey = '';
+  const blob = await new Promise(r => c.toBlob(r, 'image/png')), res = await give(blob, 'Різдвяна листівка.png');
+  say(res === 'ok' ? 'Готово. Можна друкувати до формату А5' : HINT);
+  if (res === 'fail') { if (shown) URL.revokeObjectURL(shown); $('dimg').src = shown = URL.createObjectURL(blob); $('dlg').showModal(); }
   b.disabled = false; });
 $('dclose').addEventListener('click', () => $('dlg').close());
-$('fonts').addEventListener('click', async e => { const a = e.target.closest('a'); if (!a || dl === undefined) return; e.preventDefault();
-  try { const r = await fetch(a.getAttribute('href')); if (!r.ok) throw 0; const res = await give(await r.blob(), a.getAttribute('href').split('/').pop()); $('fnote').textContent = res === 'ok' ? 'Шрифт збережено. Відкрийте файл, щоб установити його.' : res === 'fail' ? 'У цьому перегляді файл зберегти не можна.' : ''; }
+$('fonts').addEventListener('click', async e => { const a = e.target.closest('a'); if (!a || dl === undefined) return; e.preventDefault(); const h = a.getAttribute('href');
+  try { const r = await fetch(h); if (!r.ok) throw 0; const res = await give(await r.blob(), h.split('/').pop()); $('fnote').textContent = res === 'ok' ? 'Шрифт збережено. Відкрийте файл, щоб установити його.' : res === 'fail' ? 'У цьому перегляді файл зберегти не можна.' : ''; }
   catch (x) { $('fnote').textContent = 'Не вдалося завантажити шрифт. Спробуйте ще раз.'; } });
 
-/* ---------- галерея й біографія ---------- */
-$('reel').innerHTML = CARDS.map(([f, t, d]) => `<figure><img src="img/${f}.jpg" width="720" height="1005" alt="Листівка Мирона Левицького «${t}»"><figcaption><b>${t}</b>${d}</figcaption></figure>`).join('');
-$('life').innerHTML = LIFE.map(([y, t]) => `<li><b>${y}</b><span>${t}</span></li>`).join('');
-const go = n => $('reel').scrollBy({ left: n * 326 * Math.max(1, Math.floor(innerWidth / 420)), behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' });
-$('prev').addEventListener('click', () => go(-1)); $('next').addEventListener('click', () => go(1));
-$('reel').addEventListener('keydown', e => { if (e.key === 'ArrowRight') { e.preventDefault(); go(1); } if (e.key === 'ArrowLeft') { e.preventDefault(); go(-1); } });
+/* ---------- сторінки ---------- */
+$('cards').innerHTML = CARDS.map(([f, t, d]) => `<figure><img src="img/${f}.jpg" width="720" alt="Листівка Мирона Левицького «${t}»"><figcaption>${t}<span>${d}</span></figcaption></figure>`).join('');
+$('life').innerHTML = LIFE.map(([y, t]) => `<li><span>${y}</span><span>${t}</span></li>`).join('');
+const TITLES = { home: 'Різдвяна листівка', lystivky: 'Листівки Левицького', dyzainer: 'Про дизайнера', shryft: 'Шрифт „Мирон”' };
+const route = () => { const id = TITLES[location.hash.slice(1)] ? location.hash.slice(1) : 'home'; for (const p of document.querySelectorAll('.page')) p.hidden = p.id !== id;
+  $('nav-home').hidden = id === 'home'; for (const a of document.querySelectorAll('nav a')) a.getAttribute('href') === '#' + id ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current');
+  document.title = TITLES[id]; scrollTo(0, 0); if (id === 'home') draw(); };
+addEventListener('hashchange', route);
+const ro = new ResizeObserver(draw); ro.observe($('stage'));
 
-const start = d => { load(d); sync(); ui(); draw(); document.fonts.load('60px Myron', 'Веселих').then(draw, draw); };
+const start = d => { try { load(JSON.parse(localStorage.getItem('lystivka') || 'null')); } catch (e) {} load(d); $('msg').value = st.msg; route(); document.fonts.load('60px Myron', 'Веселих').then(draw, draw); };
+window.claude?.hot?.snapshot?.(() => st);
 window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data);
 }
