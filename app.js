@@ -126,17 +126,29 @@ $('save').addEventListener('click', async () => { const b = $('save'); b.disable
   if (res === 'fail') { if (shown) URL.revokeObjectURL(shown); $('dimg').src = shown = URL.createObjectURL(blob); $('dlg').showModal(); }
   b.disabled = false; });
 $('dclose').addEventListener('click', () => $('dlg').close());
-$('fonts').addEventListener('click', async e => { const a = e.target.closest('a'); if (!a || dl === undefined) return; e.preventDefault(); const h = a.getAttribute('href');
+$('shryft').addEventListener('click', async e => { const a = e.target.closest('a[download]'); if (!a || dl === undefined) return; e.preventDefault(); const h = a.getAttribute('href');
   try { const r = await fetch(h); if (!r.ok) throw 0; const res = await give(await r.blob(), h.split('/').pop()); $('fnote').textContent = res === 'ok' ? 'Шрифт збережено. Відкрийте файл, щоб установити його.' : res === 'fail' ? 'У цьому перегляді файл зберегти не можна.' : ''; }
   catch (x) { $('fnote').textContent = 'Не вдалося завантажити шрифт. Спробуйте ще раз.'; } });
+
+/* ---------- сторінка шрифту ---------- */
+const ABC = 'АБВГҐДЕЄЖЗИІЇЙКЛМНОПРСТУФХЦЧШЩЬЮЯ!?;';
+$('glyphs').innerHTML = [...ABC].map(c => `<button type="button" aria-pressed="${c === 'Ж'}" aria-label="${c}">${c}</button>`).join('');
+const pick = e => { const b = e.target.closest('button'); if (!b) return; for (const x of $('glyphs').children) x.setAttribute('aria-pressed', x === b); $('big').textContent = b.textContent; };
+$('glyphs').addEventListener('click', pick); $('glyphs').addEventListener('pointerover', e => { if (e.pointerType === 'mouse') pick(e); });
+$('try').addEventListener('input', e => { const c = clean(e.target.value); if (c !== e.target.value) e.target.value = c; });
+const fitLines = () => { for (const el of document.querySelectorAll('#shryft .fit')) { const w = el.clientWidth * .97; if (!w) return; setFont(meas, 100); const m = meas.measureText(el.textContent); el.style.fontSize = w / Math.max(m.width, m.actualBoundingBoxLeft + m.actualBoundingBoxRight) * 100 + 'px'; } };
+const SAMPLES = [{ msg: 'Миру вашому дому', frame: 'B', pal: 6, rot: 0, paper: 1 }, { msg: 'З Різдвом Христовим!', frame: 'A', pal: 0, rot: 0, paper: 0 }, { msg: 'Добрий вечір тобі', frame: 'B', pal: 2, rot: 1, paper: 0 }];
+let used = false; // зразки малює той самий друк, що й редактор
+const showUse = () => { fitLines(); if (used) return; used = true; const mine = { ...st }; SAMPLES.forEach((v, i) => { Object.assign(st, v); print($('u' + i), 760); }); Object.assign(st, mine); baseKey = ''; };
+const rf = new ResizeObserver(fitLines); rf.observe($('shryft'));
 
 /* ---------- сторінки ---------- */
 $('cards').innerHTML = CARDS.map(([f, t, d]) => `<figure><img src="img/${f}.jpg" width="720" alt="Листівка Мирона Левицького «${t}»"><figcaption>${t}<span>${d}</span></figcaption></figure>`).join('');
 $('life').innerHTML = LIFE.map(([y, t]) => `<li><span>${y}</span><span>${t}</span></li>`).join('');
-const TITLES = { home: 'Різдвяна листівка', lystivky: 'Листівки Левицького', dyzainer: 'Про дизайнера', shryft: 'Шрифт „Мирон”' };
-const route = () => { const id = TITLES[location.hash.slice(1)] ? location.hash.slice(1) : 'home'; for (const p of document.querySelectorAll('.page')) p.hidden = p.id !== id;
+const TITLES = { home: 'Різдвяна листівка', lystivky: 'Листівки Мирона Левицького', shryft: 'Шрифт „Мирон”' };
+const route = () => { if (location.hash === '#dyzainer') return location.replace('#lystivky'); const id = TITLES[location.hash.slice(1)] ? location.hash.slice(1) : 'home'; for (const p of document.querySelectorAll('.page')) p.hidden = p.id !== id;
   $('nav-home').hidden = id === 'home'; for (const a of document.querySelectorAll('nav a')) a.getAttribute('href') === '#' + id ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current');
-  document.title = TITLES[id]; scrollTo(0, 0); if (id === 'home') draw(); };
+  document.title = TITLES[id]; scrollTo(0, 0); if (id === 'home') draw(); if (id === 'shryft') document.fonts.load('60px Myron', 'Мирон').then(showUse, showUse); };
 addEventListener('hashchange', route);
 const ro = new ResizeObserver(draw); ro.observe($('stage'));
 

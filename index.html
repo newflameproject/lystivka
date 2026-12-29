@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Різдвяна листівка</title>
-<meta name="claude:search" content="Мінімалістичний сайт, де людина пише різдвяне привітання просто на листівці за мотивами листівок Мирона Левицького. Рамки гортаються стрілками, кольори змінює кнопка, результат зберігається як PNG. Окремі сторінки: старі листівки, про дизайнера, завантаження шрифту. Білий фон, моноширинний текст, унизу великий логотип студії New Flame.">
+<meta name="claude:search" content="Мінімалістичний сайт, де людина пише різдвяне привітання просто на листівці за мотивами листівок Мирона Левицького. Рамки гортаються стрілками, кольори змінює кнопка, результат зберігається як PNG. Окремі сторінки: листівки художника з його біографією, рекламна презентація шрифту із завантаженням. Білий фон, моноширинний текст, унизу великий логотип студії New Flame.">
 <style>
 @font-face{font-family:Myron;src:url(fonts/Myron-v4-Regular.woff2) format("woff2"),url(fonts/Myron-v4-Regular.ttf) format("truetype")}
 @font-face{font-family:Plex;src:url(fonts/IBMPlexMono-Light.woff2) format("woff2");font-weight:100 900}
@@ -33,7 +33,7 @@ nav{display:flex;flex-wrap:wrap;justify-content:center;gap:0 34px}
 nav a{display:inline-flex;align-items:center;min-height:44px;border-bottom:1px solid transparent}
 nav a span{border-bottom:1px solid transparent}
 nav a:hover span,nav a[aria-current] span{border-color:var(--ink)}
-@media(max-width:560px){nav{gap:0 18px}body{font-size:14px}header{padding-top:8px}}
+@media(max-width:560px){nav{gap:0 16px;font-size:13px}body{font-size:14px}header{padding-top:8px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -42,8 +42,7 @@ nav a:hover span,nav a[aria-current] span{border-color:var(--ink)}
 <div class="view" id="top">
 <header><nav aria-label="Меню">
   <a href="#home" id="nav-home" hidden><span>Зробити листівку</span></a>
-  <a href="#lystivky"><span>Листівки</span></a>
-  <a href="#dyzainer"><span>Про дизайнера</span></a>
+  <a href="#lystivky"><span>Листівки Мирона Левицького</span></a>
   <a href="#shryft"><span>Завантажити шрифт</span></a>
 </nav></header>
 
@@ -82,48 +81,120 @@ nav a:hover span,nav a[aria-current] span{border-color:var(--ink)}
 #cards figure{margin:0;width:min(270px,calc(50% - 16px))}
 #cards figcaption{margin-top:12px;font-size:14px;line-height:1.5}
 #cards span{color:var(--soft);display:block}
+.bio{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,7fr);gap:clamp(28px,6vw,90px);align-items:start;max-width:1080px;margin:clamp(64px,12vh,130px) auto 0}
+.bio h3{font:400 clamp(23px,3.4vw,44px)/1.15 Myron,monospace;margin:0 0 18px}
+#life{list-style:none;margin:28px 0 0;padding:0}
+#life li{display:grid;grid-template-columns:9ch minmax(0,1fr);gap:20px;padding:12px 0;border-top:1px solid #ddd}
+.src{color:var(--soft);font-size:14px;margin-top:24px}.src a{border-bottom:1px solid currentColor}
+@media(max-width:760px){.bio{grid-template-columns:minmax(0,1fr)}.bio img{width:220px;margin:auto}}
 @media(max-width:560px){#cards{gap:28px 14px}#cards figure{width:calc(50% - 7px)}#cards figcaption{font-size:13px}}
 </style>
 <main id="lystivky" class="page sub" hidden>
-  <h2>Листівки</h2>
-  <p class="lead">Різдвяні листівки Мирона Левицького повоєнних років, коли він жив в австрійському Інсбруку. Дві-три пласкі фарби, рисунок, схожий на гравюру, і рядок колядки. На кількох поруч із підписом «Лев» стоять цифри 46 і 47.</p>
+  <h2>Листівки Мирона Левицького</h2>
+  <p class="lead">Різдвяні листівки повоєнних років, коли художник жив в австрійському Інсбруку. Дві-три пласкі фарби, рисунок, схожий на гравюру, і рядок колядки. На кількох поруч із підписом «Лев» стоять цифри 46 і 47.</p>
   <div id="cards"></div>
+  <section class="bio">
+    <img src="img/portrait.png" width="655" height="740" alt="Лінійний портрет бородатого чоловіка в окулярах і підпис Мирона Левицького">
+    <div>
+      <h3>Біографія</h3>
+      <p>Мирон Левицький – живописець, графік, ілюстратор, письменник. Оформив понад 300 книжок і журналів, розписав десять українських церков у Канаді й Австралії.</p>
+      <ol id="life"></ol>
+      <p class="src">За <a href="https://www.encyclopediaofukraine.com/pages/L/E/LevytskyMyron.htm">Encyclopedia of Ukraine</a> та <a href="https://esu.com.ua/pdf/file/53789.pdf">Енциклопедією сучасної України</a></p>
+    </div>
+  </section>
 </main>
 
 <style>
-#dyzainer{max-width:760px}
-#dyzainer img{width:min(300px,70vw);margin:0 auto 28px}
-#life{list-style:none;margin:0;padding:0}
-#life li{display:grid;grid-template-columns:9ch minmax(0,1fr);gap:20px;padding:12px 0;border-top:1px solid #ddd}
-.src{color:var(--soft);font-size:14px;margin-top:28px}
-.src a{border-bottom:1px solid currentColor}
+#shryft{--blue:#1f5670;--cherry:#7d2b48;--peach:#edd2b8;--ochre:#c99556;margin-top:18px}
+#shryft>section{padding:clamp(48px,9vh,110px) max(16px,4vw)}
+#shryft .cap{max-width:58ch}
+#shryft h3{font:400 clamp(24px,3.4vw,44px)/1.15 Myron,monospace;margin:0 0 16px}
+.my{font-family:Myron,monospace;line-height:1.12;margin:0}
+.fit{white-space:nowrap;display:block;padding-inline:1.5%}
+.dl{display:flex;flex-wrap:wrap;gap:10px}
+.hero{background:var(--cherry);color:var(--peach);min-height:calc(100vh - 80px);min-height:calc(100svh - 80px);display:flex;flex-direction:column;justify-content:space-between;gap:32px}
+.hero .fit{margin:auto 0;line-height:1.1}
+.foot{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:24px}
+.on .btn{border-color:var(--peach);color:var(--peach)}.on .btn.main{background:var(--peach);color:var(--cherry)}
+@media(hover:hover){.on .btn:hover{background:var(--peach);color:var(--cherry)}.on .btn.main:hover{background:none;color:var(--peach)}}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(20px,3vw,48px);align-items:stretch;margin-top:clamp(28px,5vh,56px)}
+.pair figure{margin:0}
+.pair .pic{aspect-ratio:640/232;width:100%;object-fit:cover}
+.pair .set{background:#f8f3e3;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:min(3.35vw,43px);line-height:1.17;letter-spacing:.09em;word-spacing:.25em}
+.pair figcaption{margin-top:12px;color:var(--soft)}
+.b{color:#17607c}.c{color:#8e2f4e}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:0!important}
+.tiles div{aspect-ratio:3/4;padding:clamp(14px,1.6vw,26px);display:flex;flex-direction:column;justify-content:space-between;overflow:hidden}
+.tiles b{font:400 clamp(90px,17vw,270px)/1 Myron;text-align:center;margin:auto 0;white-space:nowrap}
+.tiles .two{font-size:clamp(60px,10vw,160px)}
+.look{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(20px,4vw,64px);align-items:center}
+#big{font-size:25vw;line-height:1.25;text-align:center;color:var(--cherry)}
+#glyphs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));border:solid #ddd;border-width:1px 0 0 1px}
+#glyphs button{font:clamp(20px,2.5vw,36px)/1 Myron;height:clamp(52px,6.4vw,84px);border:solid #ddd;border-width:0 1px 1px 0}
+#glyphs button:hover,#glyphs [aria-pressed=true]{background:var(--cherry);color:var(--peach)}
+.slant{background:var(--blue);color:var(--peach);position:relative;overflow:hidden}
+.slant .fit{margin:clamp(24px,5vh,56px) 0;background:repeating-linear-gradient(106deg,#edd2b85c 0 1px,transparent 1px 3.2vw)}
+.nums{display:flex;flex-wrap:wrap;gap:20px clamp(32px,6vw,96px)}
+.nums b{display:block;font-weight:400;font-size:clamp(34px,4.6vw,64px);line-height:1.1}
+.lines{background:var(--peach);overflow:hidden}
+.lines .fit{line-height:1.2}
+.use{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,2vw,32px);align-items:center;margin:clamp(28px,5vh,56px) 0 32px}
+.use canvas{width:100%;display:block}
+#try{width:100%;border:0;border-bottom:1px solid var(--ink);border-radius:0;background:none;color:var(--ink);font:clamp(30px,7vw,104px)/1.4 Myron,monospace;text-align:center;padding:0;outline-offset:8px}
+.end{background:var(--cherry);color:var(--peach);text-align:center}
+.end .dl{justify-content:center;margin:28px 0 14px}.end p{margin-inline:auto}
+#fnote{min-height:1.6em}
+@media(max-width:760px){.pair,.look{grid-template-columns:minmax(0,1fr)}.pair .set{aspect-ratio:640/232;font-size:6.6vw}.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.tiles b{font-size:31vw}.tiles .two{font-size:20vw}.use{grid-template-columns:minmax(0,1fr);max-width:420px;margin-inline:auto}#big{font-size:56vw}}
 </style>
-<main id="dyzainer" class="page sub" hidden>
-  <img src="img/portrait.png" width="655" height="740" alt="Лінійний портрет бородатого чоловіка в окулярах і підпис Мирона Левицького">
-  <h2>Мирон Левицький</h2>
-  <p class="lead">Живописець, графік, ілюстратор, письменник. Оформив понад 300 книжок і журналів, розписав десять українських церков у Канаді й Австралії. У його графіці впізнаваний не лише рисунок, а й літери.</p>
-  <ol id="life"></ol>
-  <p class="src">За <a href="https://www.encyclopediaofukraine.com/pages/L/E/LevytskyMyron.htm">Encyclopedia of Ukraine</a> та <a href="https://esu.com.ua/pdf/file/53789.pdf">Енциклопедією сучасної України</a></p>
-</main>
-
-<style>
-#shryft{display:flex;flex-direction:column;justify-content:center;text-align:center}
-.abc{font:clamp(30px,6.4vw,84px)/1.32 Myron,monospace;margin:clamp(20px,5vh,48px) 0;letter-spacing:.03em}
-.abc span{display:block}
-#fonts{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
-#shryft .lead{margin-bottom:28px;margin-top:0}
-#fnote{color:var(--soft);min-height:1.6em;margin-top:14px}
-</style>
-<main id="shryft" class="page sub" hidden>
-  <h2>Шрифт „Мирон”</h2>
-  <p class="abc" aria-label="Українська абетка шрифтом Мирон"><span>Абвгґдеєжзи</span><span>іїйклмнопрс</span><span>туфхцчшщьюя</span></p>
-  <p class="lead">Літери за мотивами написів на листівках Левицького. Уся українська абетка та розділові знаки. Цифр і латиниці поки немає.</p>
-  <div id="fonts">
-    <a class="btn main" href="fonts/Myron-v4-Regular.otf" download>Для графіки, OTF</a>
-    <a class="btn" href="fonts/Myron-v4-Regular.ttf" download>Для Word, TTF</a>
-    <a class="btn" href="fonts/Myron-v4-Regular.woff2" download>Для сайту, WOFF2</a>
-  </div>
-  <p id="fnote" role="status"></p>
+<main id="shryft" class="page" hidden>
+  <section class="hero on">
+    <h2 class="my fit">Мирон</h2>
+    <div class="foot"><p class="cap">Святковий шрифт для заголовків, листівок і плакатів. Зроблений за мотивами написів, які Мирон Левицький малював на різдвяних листівках 1940-х.</p>
+    <div class="dl"><a class="btn main" href="fonts/Myron-v4-Regular.otf" download>Завантажити шрифт</a></div></div>
+  </section>
+  <section>
+    <h3>Спершу був напис</h3>
+    <p class="cap">Левицький не набирав тексти, а малював їх разом із листівкою. Ми перемалювали ці літери у векторі й зібрали з них повну абетку, щоб ними знову можна було писати.</p>
+    <div class="pair">
+      <figure><img class="pic" src="img/napys.jpg" width="640" height="232" alt="Напис на листівці: Вийди вийди господарю подивися на отарю"><figcaption>Листівка, Лев, 1946</figcaption></figure>
+      <figure><div class="pic set my"><span class="b">Вийди вийди</span><span class="c">господарю</span><span class="b">подивися</span><span class="c">на отарю</span></div><figcaption>Шрифт «Мирон», New Flame, 2026</figcaption></figure>
+    </div>
+  </section>
+  <section class="tiles">
+    <div style="background:#1f5670;color:#edd2b8"><b>З</b><span>З, схожа на блискавку</span></div>
+    <div style="background:#c99556;color:#2a2226"><b>Щ</b><span>Хвіст, що завивається під рядок</span></div>
+    <div style="background:#edd2b8;color:#7d2b48"><b>Й</b><span>Хвилька замість звичайної дужки</span></div>
+    <div style="background:#7d2b48;color:#edd2b8"><b class="two">ЕД</b><span>Е та Д самі сплітаються в одну літеру</span></div>
+  </section>
+  <section class="look">
+    <div class="my" id="big" aria-live="polite">Ж</div>
+    <div><h3>Уся абетка</h3><div id="glyphs"></div></div>
+  </section>
+  <section class="slant">
+    <h3>Один нахил на всіх</h3>
+    <p class="cap">У намальованих написах нахил літер гуляє. У шрифті прямі штрихи тримають спільні 16 градусів, тому рядок іде рівно, а характер залишається.</p>
+    <p class="my fit">Пишімо листи</p>
+    <div class="nums"><span><b>33</b>літери української абетки</span><span><b>16°</b>спільний нахил</span><span><b>857</b>пар із власним відступом</span></div>
+  </section>
+  <section class="lines" aria-label="Приклади набору">
+    <p class="my fit c">Щедрий вечір</p><p class="my fit b">Христос народився!</p><p class="my fit c">Коляда йде</p><p class="my fit b">Їжак, ґанок, м’ята</p>
+  </section>
+  <section>
+    <h3>У роботі</h3>
+    <p class="cap">Шрифт найкраще звучить великим: кілька слів, дві фарби, багато повітря. Ці листівки зроблено прямо тут, у редакторі.</p>
+    <div class="use"><canvas id="u0" role="img" aria-label="Листівка: Миру вашому дому"></canvas><canvas id="u1" role="img" aria-label="Листівка: З Різдвом Христовим"></canvas><canvas id="u2" role="img" aria-label="Листівка: Добрий вечір тобі"></canvas></div>
+    <a class="btn" href="#home">Зробити свою</a>
+  </section>
+  <section style="text-align:center;padding-top:0!important">
+    <label for="try">Напишіть щось своє</label>
+    <input id="try" type="text" maxlength="40" value="Моє ім’я" autocomplete="off" spellcheck="false">
+  </section>
+  <section class="end on">
+    <h3>Забирайте „Мирона”</h3>
+    <p class="cap">Літери, розділові знаки й лігатура «ЕД». Малі та великі мають однакову форму. Цифр і латиниці поки немає.</p>
+    <div class="dl"><a class="btn main" href="fonts/Myron-v4-Regular.otf" download>Для графіки, OTF</a><a class="btn" href="fonts/Myron-v4-Regular.ttf" download>Для Word, TTF</a><a class="btn" href="fonts/Myron-v4-Regular.woff2" download>Для сайту, WOFF2</a></div>
+    <p id="fnote" role="status"></p>
+  </section>
 </main>
 </div>
 </div>
