@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Різдвяна листівка</title>
-<meta name="claude:search" content="Мінімалістичний сайт, де людина пише різдвяне привітання просто на листівці за мотивами листівок Мирона Левицького. Рамки гортаються стрілками, кольори змінює кнопка, результат зберігається як PNG. Окремі сторінки: листівки художника з його біографією, рекламна презентація шрифту із завантаженням. Білий фон, моноширинний текст, унизу великий логотип студії New Flame.">
+<meta name="claude:search" content="Мінімалістичний сайт, де людина пише різдвяне привітання просто на листівці за мотивами листівок Мирона Левицького. Рамки гортаються стрілками, кольори змінює кнопка, результат зберігається як PNG. Окремі сторінки: листівки художника з його біографією, рекламна презентація шрифту із завантаженням. Листівка кольору паперу на весь екран, спершу сама друкує приклади привітань; моноширинний текст, унизу великий логотип студії New Flame.">
 <style>
 @font-face{font-family:Myron;src:url(fonts/Myron-v6-Regular.woff2) format("woff2"),url(fonts/Myron-v6-Regular.ttf) format("truetype")}
 @font-face{font-family:Plex;src:url(fonts/IBMPlexMono-Light.woff2) format("woff2");font-weight:100 900}
@@ -49,7 +49,7 @@ nav a:hover span,nav a[aria-current] span{border-color:var(--ink)}
 <style>
 #top[data-page=home]{background:var(--paper,#edd2b8)}
 #top[data-page=home] header{padding-top:10px}
-#home{flex:1;display:grid;overflow-x:clip;grid-template:minmax(240px,1fr) auto/minmax(56px,1fr) minmax(0,min(1500px,(100vh - 150px)*1.23)) minmax(56px,1fr);grid-template-areas:"p s n" "c c c";column-gap:8px;padding:10px 16px 18px;align-items:center;justify-items:center}
+#home{flex:1;display:grid;overflow-x:clip;grid-template:minmax(240px,1fr) auto/minmax(56px,1fr) minmax(0,min(2400px,(100vh - 130px)*2.25)) minmax(56px,1fr);grid-template-areas:"p s n" "c c c";column-gap:8px;padding:10px 16px 18px;align-items:center;justify-items:center}
 #home>*{position:relative;z-index:1}
 #home>.hid{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 #home #stage{grid-area:s;width:100%;height:100%;z-index:0}
@@ -58,6 +58,8 @@ nav a:hover span,nav a[aria-current] span{border-color:var(--ink)}
 #msg{position:absolute;display:block;margin:0;padding:0;border:0;outline:0;resize:none;overflow:hidden;background:none;color:transparent;text-align:center;font-family:Myron;font-kerning:normal;line-height:1.2;-webkit-text-fill-color:transparent;border-radius:0}
 #msg::placeholder{color:currentColor;-webkit-text-fill-color:var(--ph,#7358);opacity:1}
 #msg::selection{background:#0002}
+#caret{position:absolute;display:none;pointer-events:none;transform:skewX(-16deg);transform-origin:0 100%;animation:blink 1.1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
 .arr{width:56px;height:56px;font-size:26px;display:grid;place-items:center}
 @media(hover:hover){.arr:hover{background:#0000000f}}
 #prev{grid-area:p;justify-self:end}#next{grid-area:n;justify-self:start}
@@ -71,7 +73,7 @@ nav a:hover span,nav a[aria-current] span{border-color:var(--ink)}
 <main id="home" class="page">
   <h1 class="hid">Різдвяна листівка</h1>
   <button type="button" class="arr" id="prev" aria-label="Попередня рамка">←</button>
-  <div id="stage"><div id="wrap"><canvas id="card" aria-hidden="true"></canvas><textarea id="msg" maxlength="160" aria-label="Текст на листівці" placeholder="Ваше привітання" spellcheck="false" autocomplete="off"></textarea></div></div>
+  <div id="stage"><div id="wrap"><canvas id="card" aria-hidden="true"></canvas><textarea id="msg" maxlength="160" aria-label="Текст на листівці" placeholder="Ваше привітання" spellcheck="false" autocomplete="off"></textarea><i id="caret"></i></div></div>
   <button type="button" class="arr" id="next" aria-label="Наступна рамка">→</button>
   <div class="ctrl">
     <button type="button" class="btn" id="lucky">Випадкові кольори</button>
@@ -228,7 +230,7 @@ dialog::backdrop{background:#0008}
 dialog img{max-height:60vh;margin:14px auto}
 </style>
 <dialog id="dlg" aria-label="Готова листівка"><p>Натисніть на картинку правою кнопкою миші або утримуйте її пальцем, щоб зберегти.</p><img id="dimg" alt="Готова листівка"><button type="button" class="btn" id="dclose">Закрити</button></dialog>
-<script src="patterns-2.js"></script>
+<script src="patterns-3.js"></script>
 <script>
 {
 const $ = id => document.getElementById(id);
@@ -254,15 +256,20 @@ const CARDS = [
   ['hlian', 'Глянь оком світлим, о Божий Сину', 'Святвечір за столом, поруч сніп-дідух.'],
   ['zori', 'Ой на Україні зорі засвітили…', 'Ангел над дерев’яною церквою.'],
 ];
-// межі орнаменту: поля листівки зливаються з папером сторінки, тож розмір рахуємо за рисунком
-const EXT = { A: [112, 96, 2650, 2163], B: [84, 68, 2174, 2694], C: [88, 108, 2170, 2655], D: [88, 104, 2675, 2154] };
-PATTERNS.B.box = [410, 480, 1848, 2250];
+// кожна рамка має кілька версій, від вузької до широкої, складених з тих самих мотивів; беремо ту, що найкраще заповнює екран
+let wide = 0;
+const pat = () => { const v = PATTERNS[st.frame].v; return v[Math.min(wide, v.length - 1)]; };
+const fitWide = (w, h) => { let best = 0; PATTERNS[st.frame].v.forEach(({ ext: [a, b, c, d] }, i) => { const k = Math.min(w / (c - a), h / (d - b)), s = k * k * (c - a) * (d - b); if (s > best) { best = s; wide = i; } }); };
+
+// привітання, які листівка друкує сама, доки людина не почне писати
+const TALK = ['Веселих свят!', 'Мамо, з Різдвом!', 'Щедрий вечір, добрий вечір!', 'З Новим 2027 роком!', 'Миру вашому дому'];
+let demo = null;
 
 /* ---------- стан ---------- */
 const st = { msg: 'Веселих свят!', frame: innerWidth > innerHeight ? 'A' : 'B', pal: 0, rot: 0, paper: 0 };
 const load = s => { if (s && typeof s === 'object') for (const k in st) if (typeof s[k] === typeof st[k]) st[k] = s[k];
   st.pal = PALETTES[st.pal] ? st.pal : 0; st.paper = PAPERS[st.paper] ? st.paper : 0; if (!FRAMES.some(f => f.id === st.frame)) st.frame = 'B'; st.msg = clean(st.msg); };
-const keep = () => { try { localStorage.setItem('lystivka', JSON.stringify(st)); } catch (e) {} };
+const keep = () => { try { localStorage.setItem('lystivka', JSON.stringify(demo ? { ...st, msg: TALK[0] } : st)); } catch (e) {} };
 
 const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
 const lum = c => { const [r, g, b] = c.map(v => (v /= 255) <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4); return .2126 * r + .7152 * g + .0722 * b; };
@@ -290,10 +297,10 @@ const LH = 1.2, meas = document.createElement('canvas').getContext('2d');
 const setFont = (x, f) => { x.font = `${f}px Myron`; x.fontKerning = 'normal'; };
 const lines = (t, f, w) => { setFont(meas, f); const out = []; for (const para of t.split('\n')) { let l = ''; for (const word of para.split(/ +/).filter(Boolean)) { const n = l ? l + ' ' + word : word; if (l && meas.measureText(n).width > w) { out.push(l); l = word; } else l = n; } if (l && para.endsWith(' ')) l += ' '; out.push(l); } return out; };
 // найбільший кегль, з яким текст уміщається в рамку; ті самі числа отримує поле вводу
-const layout = () => { const [x0, y0, x1, y1] = PATTERNS[st.frame].box, w = x1 - x0, h = y1 - y0, t = st.msg || $('msg').placeholder; let lo = 20, hi = 400, L = lines(t, lo, w);
+const layout = () => { const [x0, y0, x1, y1] = pat().box, w = x1 - x0, h = y1 - y0, t = st.msg || $('msg').placeholder; let lo = 20, hi = 400, L = lines(t, lo, w);
   for (let i = 0; i < 13; i++) { const f = (lo + hi) / 2, l = lines(t, f, w); if (l.length * LH * f <= h && l.every(v => meas.measureText(v).width <= w * .985)) { lo = f; L = l; } else hi = f; }
   const f = Math.floor(lo), out = lines(t, f, w), slack = (h - out.length * LH * f) / 2; // оптичний центр трохи вище геометричного
-  return { f, L: out, top: slack - .06 * f - Math.min(Math.max(0, slack) * .6, PATTERNS[st.frame].h * .024), x0, y0, w, h }; };
+  return { f, L: out, top: slack - .06 * f - Math.min(Math.max(0, slack) * .6, pat().h * .024), x0, y0, w, h }; };
 
 /* ---------- друк: ледь нерівні краї, фарба суцільна ---------- */
 const press = (out, W, H, s, [x0, y0, x1, y1], paint) => {
@@ -305,10 +312,10 @@ const press = (out, W, H, s, [x0, y0, x1, y1], paint) => {
     if (sx < 0 || sy < 0 || sx >= w || sy >= h) continue; const q = (sy * w + sx) * 4, k = a[q + 3] / 255; if (!k) continue;
     const p = ((j + Y0) * W + i + X0) * 4; for (let n = 0; n < 3; n++) o[p + n] = o[p + n] * (1 - k) + a[q + n] * k; } };
 const paintFrame = x => { const c = { ...roles(), paper: `rgb(${PAPERS[st.paper]})` }; x.lineJoin = x.lineCap = 'round';
-  for (const [k, fill, w, d] of PATTERNS[st.frame].l) { const q = new Path2D(d); x.strokeStyle = x.fillStyle = c[k]; x.lineWidth = w; if (fill) x.fill(q, fill === 2 ? 'evenodd' : 'nonzero'); if (w) x.stroke(q); } };
+  for (const [n, dx, dy] of pat().p) { x.save(); x.translate(dx, dy); for (const [k, fill, w, d] of PATTERNS[st.frame].g[n]) { const q = new Path2D(d); x.strokeStyle = x.fillStyle = c[k]; x.lineWidth = w; if (fill) x.fill(q, fill === 2 ? 'evenodd' : 'nonzero'); if (w) x.stroke(q); } x.restore(); } };
 const paintText = g => x => { setFont(x, g.f); x.textAlign = 'center'; const c = textInks(); let n = 0; g.L.forEach((l, i) => { if (!l) return; x.fillStyle = c[n++ % 2]; x.fillText(l, g.x0 + g.w / 2, g.y0 + g.top + (1.01 + i * LH) * g.f); }); };
 let baseKey = '', base = null; // папір із рамкою не перемальовуємо на кожну літеру
-const print = (cv, W) => { const P = PATTERNS[st.frame], s = W / P.w, H = Math.round(P.h * s), key = [W, st.frame, st.pal, st.rot, st.paper].join();
+const print = (cv, W) => { const P = pat(), s = W / P.w, H = Math.round(P.h * s), key = [W, st.frame, wide, st.pal, st.rot, st.paper].join();
   if (key !== baseKey) { base = new ImageData(W, H); const b = PAPERS[st.paper]; new Uint32Array(base.data.buffer).fill(255 << 24 | b[2] << 16 | b[1] << 8 | b[0]); press(base, W, H, s, [0, 0, P.w, P.h], paintFrame); baseKey = key; }
   const out = new ImageData(new Uint8ClampedArray(base.data), W, H), g = layout(), m = 90; if (st.msg.trim()) press(out, W, H, s, [g.x0 - m, g.y0 - m, g.x0 + g.w + m, g.y0 + g.h + m], paintText(g));
   cv.width = W; cv.height = H; cv.getContext('2d').putImageData(out, 0, 0); return g; };
@@ -316,12 +323,34 @@ const print = (cv, W) => { const P = PATTERNS[st.frame], s = W / P.w, H = Math.r
 /* ---------- екран ---------- */
 let pend = 0;
 const draw = () => { cancelAnimationFrame(pend); pend = requestAnimationFrame(() => {
-  const P = PATTERNS[st.frame], r = $('stage').getBoundingClientRect(); if (r.width < 40 || r.height < 40) return;
-  const [ex0, ey0, ex1, ey1] = EXT[st.frame], k = Math.min(r.width / (ex1 - ex0), r.height / (ey1 - ey0)), cw = Math.round(P.w * k);
+  const r = $('stage').getBoundingClientRect(); if (r.width < 40 || r.height < 40) return; fitWide(r.width, r.height); const P = pat();
+  const [ex0, ey0, ex1, ey1] = P.ext, k = Math.min(r.width / (ex1 - ex0), r.height / (ey1 - ey0)), cw = Math.round(P.w * k);
   const W = $('wrap').style; W.width = cw + 'px'; W.height = Math.round(P.h * k) + 'px'; W.left = (r.width - (ex0 + ex1) * k) / 2 + 'px'; W.top = (r.height - (ey0 + ey1) * k) / 2 + 'px';
   $('top').style.setProperty('--paper', `rgb(${PAPERS[st.paper]})`);
-  const g = print($('card'), Math.round(cw * Math.min(2, devicePixelRatio || 1))), t = $('msg').style, c = textInks()[0];
-  t.left = g.x0 * k + 'px'; t.width = g.w * k + 'px'; t.top = g.y0 * k + 'px'; t.height = g.h * k + 'px'; t.paddingTop = Math.max(0, g.top * k) + 'px'; t.fontSize = g.f * k + 'px'; t.caretColor = c; t.setProperty('--ph', c + '70'); }); };
+  const g = print($('card'), Math.round(Math.min(cw * Math.min(2, devicePixelRatio || 1), Math.max(cw, 2200)))), t = $('msg').style, c = textInks()[0];
+  t.left = g.x0 * k + 'px'; t.width = g.w * k + 'px'; t.top = g.y0 * k + 'px'; t.height = g.h * k + 'px'; t.paddingTop = Math.max(0, g.top * k) + 'px'; t.fontSize = g.f * k + 'px'; t.caretColor = c; t.setProperty('--ph', c + '70'); 
+  if (demo) { const copy = f => { const q = document.createElement('canvas'); q.width = $('card').width; q.height = $('card').height; f(q.getContext('2d')); return q; };
+    Object.assign(demo, { g, k, full: copy(x => x.drawImage($('card'), 0, 0)), bare: copy(x => x.putImageData(base, 0, 0)), total: g.L.join('').length }); demo.n = Math.min(demo.n, demo.total); type(); demo.ready?.(); }
+}); };
+/* ---------- жива підказка ---------- */
+// показує перші n літер уже надрукованого рядка: літери стоять на своїх місцях, нічого не стрибає
+const type = () => { const { g, k, full, bare, n } = demo, c = $('card'), x = c.getContext('2d'), s = c.width / pat().w, C = $('caret').style; let left = n, cx = 0, cy = 0;
+  x.drawImage(bare, 0, 0); x.save(); x.beginPath(); setFont(meas, g.f);
+  g.L.forEach((l, i) => { const m = Math.min(left, l.length); if (i && !left) return; left -= m; const x0 = g.x0 + (g.w - meas.measureText(l).width) / 2, end = m === l.length ? x0 + meas.measureText(l).width : x0 + meas.measureText(l.slice(0, m)).width, y = g.y0 + g.top + (1.01 + i * LH) * g.f, a = y - 1.05 * g.f, b = y + .22 * g.f, t = .287;
+    if (m) { const pad = m === l.length ? .3 * g.f : 0; x.moveTo((x0 - .4 * g.f) * s, a * s); x.lineTo((end + pad + (y - a) * t) * s, a * s); x.lineTo((end + pad - (b - y) * t) * s, b * s); x.lineTo((x0 - .4 * g.f) * s, b * s); x.closePath(); }
+    cx = end; cy = y; });
+  x.clip(); x.drawImage(full, 0, 0); x.restore();
+  C.display = 'block'; C.left = (cx + .05 * g.f) * k + 'px'; C.top = (cy - .76 * g.f) * k + 'px'; C.width = Math.max(2, .035 * g.f * k) + 'px'; C.height = .82 * g.f * k + 'px'; C.background = textInks()[0]; };
+const talk = async () => { const me = demo = { n: 1e3 }, ready = () => new Promise(r => { me.ready = r; draw(); });
+  const nap = async ms => { await new Promise(r => setTimeout(r, ms)); while (demo === me && (document.hidden || $('home').hidden || scrollY > innerHeight / 2)) await new Promise(r => setTimeout(r, 300)); return demo === me; };
+  await ready(); if (!await nap(2000)) return;
+  for (let i = TALK.indexOf(st.msg) + 1; ; i++) {
+    while (me.n > 0) { me.n--; type(); if (!await nap(26)) return; }
+    if (!await nap(260)) return;
+    $('msg').value = st.msg = TALK[i % TALK.length]; me.n = 0; await ready();
+    while (me.n < me.total) { me.n++; type(); if (!await nap(60 + Math.random() * 50)) return; }
+    if (!await nap(2100)) return; } };
+const hush = () => { if (!demo) return; demo = null; $('caret').style.display = 'none'; $('msg').value = st.msg; draw(); };
 const HINT = $('hint').textContent; let ht = 0;
 const say = (t, ms = 5000) => { $('hint').textContent = t; clearTimeout(ht); if (ms) ht = setTimeout(() => { $('hint').textContent = HINT; }, ms); };
 const change = () => { draw(); keep(); };
@@ -329,7 +358,9 @@ const change = () => { draw(); keep(); };
 $('msg').addEventListener('input', e => { const el = e.target, v = el.value; if (e.isComposing && clean(v) === v) { st.msg = v; return change(); }
   const c = clean(v); if (c !== v) { const p = clean(v.slice(0, el.selectionStart)).length; el.value = c; el.setSelectionRange(p, p); if ([...v].some(ch => !OK.test(ch) && !'«»\r'.includes(ch))) say('Цей шрифт знає лише українські літери, цифри й розділові знаки'); }
   st.msg = c; change(); });
-let fresh = true; $('msg').addEventListener('focus', e => { if (fresh && st.msg === 'Веселих свят!') setTimeout(() => e.target.select()); fresh = false; });
+let fresh = true; // перше натискання зупиняє підказку й виділяє текст, щоб одразу писати своє
+$('msg').addEventListener('focus', () => { hush(); if (fresh && TALK.includes(st.msg)) $('msg').select(); });
+$('msg').addEventListener('click', () => { if (fresh && TALK.includes(st.msg)) $('msg').select(); fresh = false; });
 $('msg').addEventListener('blur', e => { const t = st.msg.replace(/ +(?=\n|$)/g, ''); if (t !== st.msg) { e.target.value = st.msg = t; change(); } });
 $('wrap').addEventListener('click', e => { if (e.target !== $('msg')) $('msg').focus({ preventScroll: true }); });
 const turn = d => { const i = FRAMES.findIndex(f => f.id === st.frame); const f = FRAMES[(i + d + FRAMES.length) % FRAMES.length]; st.frame = f.id; change(); };
@@ -346,9 +377,9 @@ const give = async (blob, name) => {
   const u = URL.createObjectURL(blob), a = document.createElement('a'); a.href = u; a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 9e3); return 'ok'; };
 let shown = '';
 $('save').addEventListener('click', async () => { const b = $('save'); b.disabled = true; say('Друкуємо…', 0); await new Promise(r => setTimeout(r, 30));
-  const P = PATTERNS[st.frame], c = document.createElement('canvas'); print(c, Math.round(2480 * P.w / Math.max(P.w, P.h))); baseKey = '';
+  const P = pat(), c = document.createElement('canvas'); print(c, Math.round(2480 * P.w / Math.max(P.w, P.h))); baseKey = '';
   const blob = await new Promise(r => c.toBlob(r, 'image/png')), res = await give(blob, 'Різдвяна листівка.png');
-  say(res === 'ok' ? 'Готово. Можна друкувати до формату А5' : HINT);
+  say(res === 'ok' ? 'Готово. Можна друкувати' + (P.w / P.h > 1.9 ? ' як євролистівку, 21 × 10 см' : ' до формату А5') : HINT);
   if (res === 'fail') { if (shown) URL.revokeObjectURL(shown); $('dimg').src = shown = URL.createObjectURL(blob); $('dlg').showModal(); }
   b.disabled = false; });
 $('dclose').addEventListener('click', () => $('dlg').close());
@@ -365,7 +396,7 @@ $('try').addEventListener('input', e => { const c = clean(e.target.value); if (c
 const fitLines = () => { for (const el of document.querySelectorAll('#shryft .fit')) { const w = el.clientWidth * .73; if (!w) return; setFont(meas, 100); const m = meas.measureText(el.textContent); el.style.fontSize = w / Math.max(m.width, m.actualBoundingBoxLeft + m.actualBoundingBoxRight) * 100 + 'px'; } };
 const SAMPLES = [{ msg: 'Миру вашому дому', frame: 'C', pal: 7, rot: 0, paper: 1 }, { msg: 'З Різдвом Христовим!', frame: 'D', pal: 6, rot: 0, paper: 0 }, { msg: 'З Новим 2027 роком!', frame: 'B', pal: 2, rot: 1, paper: 0 }];
 let used = false; // зразки малює той самий друк, що й редактор
-const showUse = () => { fitLines(); if (used) return; used = true; const mine = { ...st }; SAMPLES.forEach((v, i) => { Object.assign(st, v); print($('u' + i), 760); }); Object.assign(st, mine); baseKey = ''; };
+const showUse = () => { fitLines(); if (used) return; used = true; const mine = { ...st }, w0 = wide; wide = 0; SAMPLES.forEach((v, i) => { Object.assign(st, v); print($('u' + i), 760); }); Object.assign(st, mine); wide = w0; baseKey = ''; };
 const rf = new ResizeObserver(fitLines); rf.observe($('shryft'));
 
 /* ---------- футер: аркуш зупиняється й підіймається повільніше, ніж гортаєш ---------- */
@@ -389,7 +420,7 @@ const route = () => { if (location.hash === '#dyzainer') return location.replace
 addEventListener('hashchange', route);
 const ro = new ResizeObserver(draw); ro.observe($('stage'));
 
-const start = d => { try { load(JSON.parse(localStorage.getItem('lystivka') || 'null')); } catch (e) {} load(d); $('msg').value = st.msg; route(); document.fonts.load('60px Myron', 'Веселих').then(draw, draw); };
+const start = d => { try { load(JSON.parse(localStorage.getItem('lystivka') || 'null')); } catch (e) {} load(d); $('msg').value = st.msg; route(); document.fonts.load('60px Myron', 'Веселих').then(() => { draw(); if (TALK.includes(st.msg) && !calm.matches) talk(); }, draw); };
 window.claude?.hot?.snapshot?.(() => st);
 window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data);
 }
