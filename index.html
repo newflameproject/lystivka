@@ -343,14 +343,14 @@ const type = () => { const { g, k, full, bare, n } = demo, c = $('card'), x = c.
   C.display = 'block'; C.left = (cx + .05 * g.f) * k + 'px'; C.top = (cy - .76 * g.f) * k + 'px'; C.width = Math.max(2, .035 * g.f * k) + 'px'; C.height = .82 * g.f * k + 'px'; C.background = textInks()[0]; };
 const talk = async () => { const me = demo = { n: 1e3, own: st.msg.trim() ? st.msg : TALK[0] }, ready = () => new Promise(r => { me.ready = r; draw(); });
   const nap = async ms => { await new Promise(r => setTimeout(r, ms)); while (demo === me && (document.hidden || $('home').hidden || scrollY > innerHeight / 2)) await new Promise(r => setTimeout(r, 300)); return demo === me; };
-  await ready(); if (!await nap(1300)) return;
+  await ready(); if (!await nap(2500)) return;
   for (let i = TALK.indexOf(st.msg) + 1; ; i++) {
-    if (calm.matches) { $('msg').value = st.msg = TALK[i % TALK.length]; me.n = 1e3; await ready(); if (!await nap(3000)) return; continue; } // вимкнено рух у системі: привітання просто змінюються
-    while (me.n > 0) { me.n--; type(); if (!await nap(26)) return; }
-    if (!await nap(260)) return;
+    if (calm.matches) { $('msg').value = st.msg = TALK[i % TALK.length]; me.n = 1e3; await ready(); if (!await nap(5000)) return; continue; } // вимкнено рух у системі: привітання просто змінюються
+    while (me.n > 0) { me.n--; type(); if (!await nap(60)) return; }
+    if (!await nap(600)) return;
     $('msg').value = st.msg = TALK[i % TALK.length]; me.n = 0; await ready();
-    while (me.n < me.total) { me.n++; type(); if (!await nap(60 + Math.random() * 50)) return; }
-    if (!await nap(2100)) return; } };
+    while (me.n < me.total) { me.n++; type(); if (!await nap(130 + Math.random() * 90)) return; }
+    if (!await nap(4000)) return; } };
 const hush = () => { if (!demo) return; st.msg = demo.own; demo = null; // повертаємо текст, який людина писала раніше
   $('caret').style.display = 'none'; $('msg').value = st.msg; draw(); };
 const HINT = $('hint').textContent; let ht = 0;
