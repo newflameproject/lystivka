@@ -7,7 +7,7 @@
 <title>Різдвяна листівка</title>
 <meta name="claude:search" content="Мінімалістичний сайт, де людина пише різдвяне привітання просто на листівці за мотивами листівок Мирона Левицького. Рамки гортаються стрілками, кольори змінює кнопка, результат зберігається як PNG. Окремі сторінки: листівки художника з його біографією, рекламна презентація шрифту із завантаженням. Білий фон, моноширинний текст, унизу великий логотип студії New Flame.">
 <style>
-@font-face{font-family:Myron;src:url(fonts/Myron-v5-Regular.woff2) format("woff2"),url(fonts/Myron-v5-Regular.ttf) format("truetype")}
+@font-face{font-family:Myron;src:url(fonts/Myron-v6-Regular.woff2) format("woff2"),url(fonts/Myron-v6-Regular.ttf) format("truetype")}
 @font-face{font-family:Plex;src:url(fonts/IBMPlexMono-Light.woff2) format("woff2");font-weight:100 900}
 :root{--ink:#111;--soft:#666}
 *{box-sizing:border-box;min-width:0}
@@ -79,15 +79,20 @@ nav a:hover span,nav a[aria-current] span{border-color:var(--ink)}
 .sub .lead{max-width:62ch;margin:20px auto clamp(32px,6vh,56px);text-align:center}
 #cards{display:flex;flex-wrap:wrap;justify-content:center;gap:44px 32px}
 #cards figure{margin:0;width:min(270px,calc(50% - 16px))}
-#cards figcaption{margin-top:12px;font-size:14px;line-height:1.5}
+#cards figcaption{margin-top:12px;font-size:13px;line-height:1.5;text-align:center}
 #cards span{color:var(--soft);display:block}
-.bio{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,7fr);gap:clamp(28px,6vw,90px);align-items:start;max-width:1080px;margin:clamp(64px,12vh,130px) auto 0}
-.bio h3{font:400 clamp(23px,3.4vw,44px)/1.15 Myron,monospace;margin:0 0 18px}
+.bio{max-width:640px;margin:clamp(56px,11vh,110px) auto 0;text-align:center}
+.bio img{width:min(225px,60vw);margin:0 auto 28px}
+.bio h3{font:400 clamp(20px,2.55vw,33px)/1.15 Myron,monospace;margin:0 0 16px}
 #life{list-style:none;margin:28px 0 0;padding:0}
-#life li{display:grid;grid-template-columns:9ch minmax(0,1fr);gap:20px;padding:12px 0;border-top:1px solid #ddd}
-.src{color:var(--soft);font-size:14px;margin-top:24px}.src a{border-bottom:1px solid currentColor}
-@media(max-width:760px){.bio{grid-template-columns:minmax(0,1fr)}.bio img{width:220px;margin:auto}}
-@media(max-width:560px){#cards{gap:28px 14px}#cards figure{width:calc(50% - 7px)}#cards figcaption{font-size:13px}}
+#life li{padding:14px 0;border-top:1px solid #ddd}
+#life li span{display:block}#life li span:first-child{color:var(--soft)}
+.src{color:var(--soft);margin-top:20px}.src a{border-bottom:1px solid currentColor}
+/* сторінки: тексти й кнопки по центру, на чверть менші (дрібний текст не менше 13px) */
+#lystivky,#shryft{font-size:13px;text-align:center}
+#lystivky h2{font-size:clamp(20px,2.55vw,33px)}
+#lystivky .btn,#shryft .btn{min-height:36px;padding:6px 15px}
+@media(pointer:coarse){#lystivky .btn,#shryft .btn{min-height:44px}}
 </style>
 <main id="lystivky" class="page sub" hidden>
   <h2>Листівки Мирона Левицького</h2>
@@ -107,14 +112,14 @@ nav a:hover span,nav a[aria-current] span{border-color:var(--ink)}
 <style>
 #shryft{--blue:#1f5670;--cherry:#7d2b48;--peach:#edd2b8;--ochre:#c99556;margin-top:18px}
 #shryft>section{padding:clamp(48px,9vh,110px) max(16px,4vw)}
-#shryft .cap{max-width:58ch}
-#shryft h3{font:400 clamp(24px,3.4vw,44px)/1.15 Myron,monospace;margin:0 0 16px}
+#shryft .cap{max-width:58ch;margin-inline:auto}
+#shryft h3{font:400 clamp(20px,2.55vw,33px)/1.15 Myron,monospace;margin:0 0 16px}
 .my{font-family:Myron,monospace;line-height:1.12;margin:0}
 .fit{white-space:nowrap;display:block;padding-inline:1.5%}
-.dl{display:flex;flex-wrap:wrap;gap:10px}
+.dl{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
 .hero{background:var(--cherry);color:var(--peach);min-height:calc(100vh - 80px);min-height:calc(100svh - 80px);display:flex;flex-direction:column;justify-content:space-between;gap:32px}
 .hero .fit{margin:auto 0;line-height:1.1}
-.foot{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:24px}
+.foot{display:grid;justify-items:center;gap:22px}
 .on .btn{border-color:var(--peach);color:var(--peach)}.on .btn.main{background:var(--peach);color:var(--cherry)}
 @media(hover:hover){.on .btn:hover{background:var(--peach);color:var(--cherry)}.on .btn.main:hover{background:none;color:var(--peach)}}
 .pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(20px,3vw,48px);align-items:stretch;margin-top:clamp(28px,5vh,56px)}
@@ -124,33 +129,32 @@ nav a:hover span,nav a[aria-current] span{border-color:var(--ink)}
 .pair figcaption{margin-top:12px;color:var(--soft)}
 .b{color:#17607c}.c{color:#8e2f4e}
 .tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:0!important}
-.tiles div{aspect-ratio:3/4;padding:clamp(14px,1.6vw,26px);display:flex;flex-direction:column;justify-content:space-between;overflow:hidden}
-.tiles b{font:400 clamp(90px,17vw,270px)/1 Myron;text-align:center;margin:auto 0;white-space:nowrap}
-.tiles .two{font-size:clamp(60px,10vw,160px)}
+.tiles div{aspect-ratio:1;display:grid;place-items:center;overflow:hidden}
+.tiles b{font:400 12.75vw/1 Myron;white-space:nowrap}
 .look{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(20px,4vw,64px);align-items:center}
-#big{font-size:25vw;line-height:1.25;text-align:center;color:var(--cherry)}
+#big{font-size:19vw;line-height:1.25;text-align:center;color:var(--cherry)}
 #glyphs{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));border:solid #ddd;border-width:1px 0 0 1px}
-#glyphs button{font:clamp(18px,2vw,30px)/1 Myron;height:clamp(48px,6vw,80px);border:solid #ddd;border-width:0 1px 1px 0}
+#glyphs button{font:clamp(16px,1.6vw,24px)/1 Myron;height:clamp(48px,6vw,80px);border:solid #ddd;border-width:0 1px 1px 0}
 #glyphs button:hover,#glyphs [aria-pressed=true]{background:var(--cherry);color:var(--peach)}
 .slant{background:var(--blue);color:var(--peach);position:relative;overflow:hidden}
 .slant .fit{margin:clamp(24px,5vh,56px) 0;background:repeating-linear-gradient(106deg,#edd2b85c 0 1px,transparent 1px 3.2vw)}
-.nums{display:flex;flex-wrap:wrap;gap:20px clamp(32px,6vw,96px)}
-.nums b{display:block;font-weight:400;font-size:clamp(34px,4.6vw,64px);line-height:1.1}
+.nums{display:flex;flex-wrap:wrap;justify-content:center;gap:20px clamp(32px,6vw,96px)}
+.nums b{display:block;font-weight:400;font-size:clamp(26px,3.45vw,48px);line-height:1.1}
 .lines{background:var(--peach);overflow:hidden}
 .lines .fit{line-height:1.2}
-.use{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,2vw,32px);align-items:center;margin:clamp(28px,5vh,56px) 0 32px}
+.use{max-width:1000px;margin-inline:auto!important;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,2vw,32px);align-items:center;margin:clamp(28px,5vh,56px) 0 32px}
 .use canvas{width:100%;display:block}
-#try{width:100%;border:0;border-bottom:1px solid var(--ink);border-radius:0;background:none;color:var(--ink);font:clamp(30px,7vw,104px)/1.4 Myron,monospace;text-align:center;padding:0;outline-offset:8px}
+#try{width:min(100%,900px);border:0;border-bottom:1px solid var(--ink);border-radius:0;background:none;color:var(--ink);font:clamp(24px,5.25vw,78px)/1.4 Myron,monospace;text-align:center;padding:0;outline-offset:8px}
 .end{background:var(--cherry);color:var(--peach);text-align:center}
 .end .dl{justify-content:center;margin:28px 0 14px}.end p{margin-inline:auto}
 #fnote{min-height:1.6em}
-@media(max-width:760px){.pair,.look{grid-template-columns:minmax(0,1fr)}.pair .set{aspect-ratio:640/232;font-size:6.6vw}.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.tiles b{font-size:31vw}.tiles .two{font-size:20vw}.use{grid-template-columns:minmax(0,1fr);max-width:420px;margin-inline:auto}#big{font-size:56vw}#glyphs{grid-template-columns:repeat(6,minmax(0,1fr))}}
+@media(max-width:760px){.pair,.look{grid-template-columns:minmax(0,1fr)}.pair .set{aspect-ratio:640/232;font-size:6.6vw}.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.tiles b{font-size:25vw}.use{grid-template-columns:minmax(0,1fr);max-width:420px;margin-inline:auto}#big{font-size:42vw}#glyphs{grid-template-columns:repeat(6,minmax(0,1fr))}}
 </style>
 <main id="shryft" class="page" hidden>
   <section class="hero on">
     <h2 class="my fit">Мирон</h2>
     <div class="foot"><p class="cap">Святковий шрифт для заголовків, листівок і плакатів. Зроблений за мотивами написів, які Мирон Левицький малював на різдвяних листівках 1940-х.</p>
-    <div class="dl"><a class="btn main" href="fonts/Myron-v5-Regular.otf" download>Завантажити шрифт</a></div></div>
+    <div class="dl"><a class="btn main" href="fonts/Myron-v6-Regular.otf" download>Завантажити шрифт</a></div></div>
   </section>
   <section>
     <h3>Спершу був напис</h3>
@@ -161,10 +165,10 @@ nav a:hover span,nav a[aria-current] span{border-color:var(--ink)}
     </div>
   </section>
   <section class="tiles">
-    <div style="background:#1f5670;color:#edd2b8"><b>З</b><span>З, схожа на блискавку</span></div>
-    <div style="background:#c99556;color:#2a2226"><b>Щ</b><span>Хвіст, що завивається під рядок</span></div>
-    <div style="background:#edd2b8;color:#7d2b48"><b>Й</b><span>Хвилька замість звичайної дужки</span></div>
-    <div style="background:#7d2b48;color:#edd2b8"><b class="two">ЕД</b><span>Е та Д самі сплітаються в одну літеру</span></div>
+    <div style="background:#1f5670;color:#edd2b8"><b>З</b></div>
+    <div style="background:#c99556;color:#2a2226"><b>Щ</b></div>
+    <div style="background:#edd2b8;color:#7d2b48"><b>Й</b></div>
+    <div style="background:#7d2b48;color:#edd2b8"><b>У</b></div>
   </section>
   <section class="look">
     <div class="my" id="big" aria-live="polite">Ж</div>
@@ -174,7 +178,7 @@ nav a:hover span,nav a[aria-current] span{border-color:var(--ink)}
     <h3>Один нахил на всіх</h3>
     <p class="cap">У намальованих написах нахил літер гуляє. У шрифті прямі штрихи тримають спільні 16 градусів, тому рядок іде рівно, а характер залишається.</p>
     <p class="my fit">Пишімо листи</p>
-    <div class="nums"><span><b>33</b>літери української абетки</span><span><b>10</b>цифр у тому ж характері</span><span><b>16°</b>спільний нахил</span><span><b>1494</b>пари з власним відступом</span></div>
+    <div class="nums"><span><b>33</b>літери української абетки</span><span><b>10</b>цифр у тому ж характері</span><span><b>16°</b>спільний нахил</span><span><b>1458</b>пар з власним відступом</span></div>
   </section>
   <section class="lines" aria-label="Приклади набору">
     <p class="my fit c">Щедрий вечір</p><p class="my fit b">Христос народився!</p><p class="my fit c">З Новим 2027!</p><p class="my fit b">Їжак, ґанок, м’ята</p>
@@ -185,14 +189,14 @@ nav a:hover span,nav a[aria-current] span{border-color:var(--ink)}
     <div class="use"><canvas id="u0" role="img" aria-label="Листівка: Миру вашому дому"></canvas><canvas id="u1" role="img" aria-label="Листівка: З Різдвом Христовим"></canvas><canvas id="u2" role="img" aria-label="Листівка: З Новим 2027 роком"></canvas></div>
     <a class="btn" href="#home">Зробити свою</a>
   </section>
-  <section style="text-align:center;padding-top:0!important">
-    <label for="try">Напишіть щось своє</label>
+  <section style="padding-top:0!important">
+    <label for="try" style="display:block">Напишіть щось своє</label>
     <input id="try" type="text" maxlength="40" value="Моє ім’я" autocomplete="off" spellcheck="false">
   </section>
   <section class="end on">
     <h3>Забирайте „Мирона”</h3>
-    <p class="cap">Українська абетка, цифри, розділові знаки й лігатура «ЕД». Малі та великі літери мають однакову форму.</p>
-    <div class="dl"><a class="btn main" href="fonts/Myron-v5-Regular.otf" download>Для графіки, OTF</a><a class="btn" href="fonts/Myron-v5-Regular.ttf" download>Для Word, TTF</a><a class="btn" href="fonts/Myron-v5-Regular.woff2" download>Для сайту, WOFF2</a></div>
+    <p class="cap">Українська абетка, цифри й розділові знаки. Малі та великі літери мають однакову форму.</p>
+    <div class="dl"><a class="btn main" href="fonts/Myron-v6-Regular.otf" download>Для графіки, OTF</a><a class="btn" href="fonts/Myron-v6-Regular.ttf" download>Для Word, TTF</a><a class="btn" href="fonts/Myron-v6-Regular.woff2" download>Для сайту, WOFF2</a></div>
     <p id="fnote" role="status"></p>
   </section>
 </main>
@@ -353,7 +357,7 @@ $('glyphs').innerHTML = [...ABC].map(c => `<button type="button" aria-pressed="$
 const pick = e => { const b = e.target.closest('button'); if (!b) return; for (const x of $('glyphs').children) x.setAttribute('aria-pressed', x === b); $('big').textContent = b.textContent; };
 $('glyphs').addEventListener('click', pick); $('glyphs').addEventListener('pointerover', e => { if (e.pointerType === 'mouse') pick(e); });
 $('try').addEventListener('input', e => { const c = clean(e.target.value); if (c !== e.target.value) e.target.value = c; });
-const fitLines = () => { for (const el of document.querySelectorAll('#shryft .fit')) { const w = el.clientWidth * .97; if (!w) return; setFont(meas, 100); const m = meas.measureText(el.textContent); el.style.fontSize = w / Math.max(m.width, m.actualBoundingBoxLeft + m.actualBoundingBoxRight) * 100 + 'px'; } };
+const fitLines = () => { for (const el of document.querySelectorAll('#shryft .fit')) { const w = el.clientWidth * .73; if (!w) return; setFont(meas, 100); const m = meas.measureText(el.textContent); el.style.fontSize = w / Math.max(m.width, m.actualBoundingBoxLeft + m.actualBoundingBoxRight) * 100 + 'px'; } };
 const SAMPLES = [{ msg: 'Миру вашому дому', frame: 'B', pal: 6, rot: 0, paper: 1 }, { msg: 'З Різдвом Христовим!', frame: 'A', pal: 0, rot: 0, paper: 0 }, { msg: 'З Новим 2027 роком!', frame: 'B', pal: 2, rot: 1, paper: 0 }];
 let used = false; // зразки малює той самий друк, що й редактор
 const showUse = () => { fitLines(); if (used) return; used = true; const mine = { ...st }; SAMPLES.forEach((v, i) => { Object.assign(st, v); print($('u' + i), 760); }); Object.assign(st, mine); baseKey = ''; };
