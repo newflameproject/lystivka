@@ -26,7 +26,7 @@ img{display:block;max-width:100%;height:auto}
 .btn:disabled{opacity:.5}
 
 /* аркуш лежить поверх футера: гортаєш, і логотип відкривається */
-.sheet{position:relative;z-index:1;background:#fff}
+.sheet{position:sticky;top:0;z-index:1;background:#fff}
 .view{min-height:100vh;min-height:100svh;display:flex;flex-direction:column}
 header{padding:18px 16px 0}
 nav{display:flex;flex-wrap:wrap;justify-content:center;gap:0 34px}
@@ -38,7 +38,7 @@ nav a:hover span,nav a[aria-current] span{border-color:var(--ink)}
 </style>
 </head>
 <body>
-<div class="sheet">
+<div id="track"><div class="sheet" id="sheet">
 <div class="view" id="top">
 <header><nav aria-label="Меню">
   <a href="#home" id="nav-home" hidden><span>Зробити листівку</span></a>
@@ -197,10 +197,10 @@ nav a:hover span,nav a[aria-current] span{border-color:var(--ink)}
   </section>
 </main>
 </div>
-</div>
+</div><div id="gap"></div></div>
 
 <style>
-footer{position:sticky;bottom:0;z-index:0;padding:clamp(20px,2vw,36px) 1.2vw clamp(20px,2.4vw,44px);text-align:center}
+footer{position:fixed;inset:auto 0 0;z-index:0;padding:clamp(20px,2vw,36px) 1.2vw clamp(20px,2.4vw,44px);text-align:center}
 footer img{width:100%}
 footer p{margin-top:clamp(14px,2vw,34px)}
 </style>
@@ -358,13 +358,24 @@ let used = false; // зразки малює той самий друк, що й
 const showUse = () => { fitLines(); if (used) return; used = true; const mine = { ...st }; SAMPLES.forEach((v, i) => { Object.assign(st, v); print($('u' + i), 760); }); Object.assign(st, mine); baseKey = ''; };
 const rf = new ResizeObserver(fitLines); rf.observe($('shryft'));
 
+/* ---------- футер: аркуш зупиняється й підіймається повільніше, ніж гортаєш ---------- */
+const SLOW = 1.8, calm = matchMedia('(prefers-reduced-motion:reduce)'); // більше число — повільніше
+let shH = 0, ftH = 0, lift = 0, run = 0;
+const ft = document.querySelector('footer');
+const goal = () => Math.min(ftH, Math.max(0, scrollY - (shH - innerHeight)) / SLOW);
+const glide = () => { const d = goal() - lift; lift = calm.matches || Math.abs(d) < .4 ? goal() : lift + d * .14; $('sheet').style.transform = lift ? `translateY(${-lift}px)` : ''; run = lift === goal() ? 0 : requestAnimationFrame(glide); };
+const wake = () => { if (!run) run = requestAnimationFrame(glide); };
+const sizes = () => { shH = $('sheet').offsetHeight; ftH = ft.offsetHeight; $('sheet').style.top = Math.min(0, innerHeight - shH) + 'px'; $('gap').style.height = Math.round(ftH * SLOW) + 'px'; wake(); };
+const rs = new ResizeObserver(sizes); rs.observe($('sheet')); rs.observe(ft); addEventListener('resize', sizes); addEventListener('scroll', wake, { passive: true });
+ft.addEventListener('focusin', () => scrollTo(0, document.documentElement.scrollHeight));
+
 /* ---------- сторінки ---------- */
 $('cards').innerHTML = CARDS.map(([f, t, d]) => `<figure><img src="img/${f}.jpg" width="720" alt="Листівка Мирона Левицького «${t}»"><figcaption>${t}<span>${d}</span></figcaption></figure>`).join('');
 $('life').innerHTML = LIFE.map(([y, t]) => `<li><span>${y}</span><span>${t}</span></li>`).join('');
 const TITLES = { home: 'Різдвяна листівка', lystivky: 'Листівки Мирона Левицького', shryft: 'Шрифт „Мирон”' };
 const route = () => { if (location.hash === '#dyzainer') return location.replace('#lystivky'); const id = TITLES[location.hash.slice(1)] ? location.hash.slice(1) : 'home'; for (const p of document.querySelectorAll('.page')) p.hidden = p.id !== id;
   $('nav-home').hidden = id === 'home'; for (const a of document.querySelectorAll('nav a')) a.getAttribute('href') === '#' + id ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current');
-  document.title = TITLES[id]; scrollTo(0, 0); if (id === 'home') draw(); if (id === 'shryft') document.fonts.load('60px Myron', 'Мирон').then(showUse, showUse); };
+  document.title = TITLES[id]; scrollTo(0, 0); lift = 0; $('sheet').style.transform = ''; sizes(); if (id === 'home') draw(); if (id === 'shryft') document.fonts.load('60px Myron', 'Мирон').then(showUse, showUse); };
 addEventListener('hashchange', route);
 const ro = new ResizeObserver(draw); ro.observe($('stage'));
 
