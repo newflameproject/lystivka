@@ -47,9 +47,9 @@ nav a:hover span,nav a[aria-current] span{border-color:var(--ink)}
 </nav></header>
 
 <style>
-#home{flex:1;display:grid;grid-template:auto minmax(260px,1fr) auto/minmax(64px,1fr) minmax(0,700px) minmax(64px,1fr);grid-template-areas:"t t t" "p s n" "c c c";gap:clamp(12px,2.2vh,24px) 8px;padding:clamp(10px,2.4vh,28px) 16px clamp(18px,3vh,32px);align-items:center;justify-items:center}
-#home h1{grid-area:t}
-#stage{grid-area:s;width:100%;height:100%;display:grid;place-items:center;overflow:hidden}
+#home{--g:clamp(30px,5vh,52px);--r:clamp(12px,2.2vh,24px);flex:1;display:grid;grid-template:auto minmax(260px,1fr) auto/minmax(64px,1fr) minmax(0,800px) minmax(64px,1fr);grid-template-areas:"t t t" "p s n" "c c c";gap:var(--r) 8px;padding:calc(var(--g) - 14px) 16px clamp(18px,3vh,32px);align-items:center;justify-items:center}
+#home h1{grid-area:t;font-size:min(6.2vw,clamp(23px,3.4vw,44px));line-height:.7;white-space:nowrap;margin-bottom:calc(var(--g) - var(--r) + .25em)}
+#stage{grid-area:s;width:100%;height:100%;display:grid;place-items:start center;overflow:hidden}
 #wrap{position:relative;cursor:text}
 #card{display:block;width:100%;height:100%}
 #msg{position:absolute;display:block;margin:0;padding:0;border:0;outline:0;resize:none;overflow:hidden;background:none;color:transparent;text-align:center;font-family:Myron;font-kerning:normal;line-height:1.2;-webkit-text-fill-color:transparent;border-radius:0}
@@ -61,7 +61,7 @@ nav a:hover span,nav a[aria-current] span{border-color:var(--ink)}
 .ctrl{grid-area:c;display:grid;gap:10px;justify-items:center}
 .ctrl div{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
 #hint{color:var(--soft);text-align:center;min-height:1.6em}
-@media(max-width:700px){#home{grid-template:auto minmax(240px,1fr) auto/48px minmax(0,1fr) 48px;grid-template-areas:"t t t" "s s s" "p c n";gap:12px 4px;padding-inline:12px}.arr{width:48px;height:48px}.ctrl .btn{padding:8px 14px;width:100%}#prev,#next{align-self:center}}
+@media(max-width:700px){#home{grid-template:auto minmax(240px,1fr) auto/48px minmax(0,1fr) 48px;grid-template-areas:"t t t" "s s s" "p c n";--r:12px;column-gap:4px;padding-inline:12px}.arr{width:48px;height:48px}.ctrl .btn{padding:8px 14px;width:100%}#prev,#next{align-self:center}}
 </style>
 <main id="home" class="page">
   <h1>Різдвяна листівка</h1>
@@ -310,6 +310,7 @@ let pend = 0;
 const draw = () => { cancelAnimationFrame(pend); pend = requestAnimationFrame(() => {
   const P = PATTERNS[st.frame], r = $('stage').getBoundingClientRect(); if (r.width < 40 || r.height < 40) return;
   const cw = Math.floor(Math.min(r.width, r.height * P.w / P.h)), k = cw / P.w; $('wrap').style.width = cw + 'px'; $('wrap').style.height = Math.round(P.h * k) + 'px';
+  const mid = innerWidth > 700 ? `translateY(${(P.h * k - r.height) / 2}px)` : ''; $('prev').style.transform = $('next').style.transform = mid; // стрілки посередині листівки
   const g = print($('card'), Math.round(cw * Math.min(2, devicePixelRatio || 1))), t = $('msg').style, c = textInks()[0];
   t.left = g.x0 * k + 'px'; t.width = g.w * k + 'px'; t.top = g.y0 * k + 'px'; t.height = g.h * k + 'px'; t.paddingTop = Math.max(0, g.top * k) + 'px'; t.fontSize = g.f * k + 'px'; t.caretColor = c; t.setProperty('--ph', c + '70'); }); };
 const HINT = $('hint').textContent; let ht = 0;
