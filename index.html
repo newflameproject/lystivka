@@ -5,15 +5,15 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Різдвяна листівка</title>
-<meta name="claude:search" content="Українська сторінка-майстерня різдвяних листівок за мотивами листівок Мирона Левицького. Людина пише привітання, обирає кольори, рамку й папір і зберігає картинку PNG. Нижче — галерея старих листівок, біографія художника та завантаження шрифту Myron. Вигляд: крафтовий папір, шорсткий друк, сині й вишневі смуги.">
+<meta name="claude:search" content="Українська сторінка-майстерня різдвяних листівок за мотивами листівок Мирона Левицького. Людина пише привітання, обирає кольори, рамку й папір і зберігає картинку PNG. Нижче — галерея старих листівок, біографія художника та завантаження шрифту Myron. Вигляд: світлий чистий фон, шорсткі краї літер, сині й вишневі смуги.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:ital,wght@0,400;0,500;0,700;1,400&display=swap&subset=cyrillic">
 <style>
 @font-face{font-family:Myron;src:url(fonts/Myron-v4-Regular.woff2) format("woff2"),url(fonts/Myron-v4-Regular.ttf) format("truetype")}
-:root{--kraft:#dabc98;--ink:#2a2226;--blue:#1f5670;--cherry:#7d2b48;--pale:#f3e2cb;--line:#2a222655}
+:root{--page:#fbf8f3;--ink:#2a2226;--blue:#1f5670;--cherry:#7d2b48;--pale:#f3e2cb;--line:#2a222655}
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth;scroll-padding-top:16px}
-body{margin:0;color-scheme:light;background:var(--kraft) url(img/kraft.jpg);color:var(--ink);font:18px/1.5 "Alegreya Sans","Segoe UI",sans-serif;overflow-x:clip}
+body{margin:0;color-scheme:light;background:var(--page);color:var(--ink);font:18px/1.5 "Alegreya Sans","Segoe UI",sans-serif;overflow-x:clip}
 .wrap{max-width:1240px;margin:auto;padding-inline:max(16px,4vw)}
 h1,h2,.my{font-family:Myron,"Alegreya Sans",sans-serif;font-weight:400;line-height:1.16;margin:0}
 h1,h2{filter:url(#rough);text-wrap:balance}
@@ -28,14 +28,14 @@ img{max-width:100%;height:auto;display:block}
 .btn:hover{background:#2a222618}
 .btn.main{background:var(--cherry);border-color:var(--cherry);color:var(--pale)}
 .btn.main:hover{background:#66203a}
-.band{position:relative;color:var(--pale);background:var(--c) url(img/grain.jpg);background-blend-mode:overlay;padding-block:clamp(56px,7vw,96px)}
+.band{position:relative;color:var(--pale);background:var(--c);padding-block:clamp(56px,7vw,96px)}
 .edge{display:block;width:100%;height:26px;margin-bottom:-1px;fill:var(--c)}
 .edge.dn{margin:-1px 0 0;transform:scaleY(-1)}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="rough" x="-3%" y="-10%" width="106%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".09" numOctaves="2" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.2" xChannelSelector="R" yChannelSelector="G" result="d"/><feTurbulence type="fractalNoise" baseFrequency=".75" numOctaves="2" seed="9"/><feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -8 6.6" result="g"/><feComposite in="d" in2="g" operator="in"/></filter></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="rough" x="-3%" y="-10%" width="106%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".09" numOctaves="2" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.2" xChannelSelector="R" yChannelSelector="G"/></filter></svg>
 
 <style>
 header{padding-block:18px 8px}
@@ -48,7 +48,7 @@ nav a{display:inline-flex;align-items:center;min-height:44px}
 #card{display:block;width:auto;height:auto;max-width:100%;max-height:min(76vh,720px);box-shadow:0 1px 0 #fff4,2px 3px 5px #2a222640,10px 18px 34px #2a222638}
 fieldset{border:0;margin:0 0 22px;padding:0}
 legend,.lab{display:block;padding:0;margin-bottom:8px;font-weight:700}
-textarea,input[type=text]{width:100%;font:18px/1.4 "Alegreya Sans",sans-serif;color:var(--ink);background:#f6e8d466;border:2px solid var(--ink);border-radius:4px 3px 5px 3px;padding:10px 12px}
+textarea,input[type=text]{width:100%;font:18px/1.4 "Alegreya Sans",sans-serif;color:var(--ink);background:#fff;border:2px solid var(--ink);border-radius:4px 3px 5px 3px;padding:10px 12px}
 textarea{resize:vertical;min-height:104px;display:block}
 .chips,.row{display:flex;flex-wrap:wrap;gap:8px}
 .chips{margin-top:8px}
@@ -164,7 +164,7 @@ input[type=range]{width:100%;height:44px;accent-color:var(--cherry);margin:0}
 footer{padding-block:34px 48px;font-size:16px}
 footer p{max-width:90ch}
 @media(max-width:820px){.get{grid-template-columns:minmax(0,1fr)}}
-dialog{border:0;padding:22px;max-width:min(94vw,560px);background:var(--kraft) url(img/kraft.jpg);color:var(--ink);box-shadow:0 20px 60px #0008}
+dialog{border:0;padding:22px;max-width:min(94vw,560px);background:var(--page);color:var(--ink);box-shadow:0 20px 60px #0008}
 dialog::backdrop{background:#2a2226b0}
 dialog img{max-height:62vh;margin:auto}
 </style>

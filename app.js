@@ -11,7 +11,7 @@ const PALETTES = [
   { n: 'Ялина і слива', c: ['#4c7861', '#755354'] },
   { n: 'Синь і пшениця', c: ['#325f77', '#ad825e'] },
 ];
-const PAPERS = [{ n: 'Рожевий, як на листівках', c: [237, 210, 184] }, { n: 'Крафт', c: [214, 182, 144] }, { n: 'Світлий', c: [245, 236, 217] }];
+const PAPERS = [{ n: 'Рожевий, як на листівках', c: [237, 210, 184] }, { n: 'Пісочний', c: [214, 182, 144] }, { n: 'Світлий', c: [245, 236, 217] }];
 const FRAMES = [{ id: 'B', n: 'Свічки та ялина' }, { id: 'A', n: 'Квіти й листя' }];
 const GREET = ['Веселих свят!', 'З Різдвом Христовим!', 'Христос народився! Славімо Його!', 'Щедрий вечір, добрий вечір!', 'Миру вашому дому'];
 const CARDS = [
@@ -58,24 +58,17 @@ const noise = (sd, cell) => { // плавний безшовний шум −1�
     const X = x / cell, Y = y / cell, i = X | 0, j = Y | 0, u = f(X - i), v = f(Y - j), p = (m, n) => a[(n % g) * g + m % g];
     o[y * N + x] = (p(i, j) * (1 - u) + p(i + 1, j) * u) * (1 - v) + (p(i, j + 1) * (1 - u) + p(i + 1, j + 1) * u) * v;
   } return o; };
-const nA = noise(11, 8), nB = noise(23, 8), nC = noise(37, 2), nD = noise(41, 32), nE = noise(53, 1);
+const nA = noise(11, 8), nB = noise(23, 8), nC = noise(37, 2), nD = noise(41, 32);
 const at = (n, x, y) => n[((y | 0) & 255) * N + ((x | 0) & 255)];
 
 const sm = (n, x, y) => { const i = Math.floor(x), j = Math.floor(y), u = x - i, v = y - j; return (at(n, i, j) * (1 - u) + at(n, i + 1, j) * u) * (1 - v) + (at(n, i, j + 1) * (1 - u) + at(n, i + 1, j + 1) * u) * v; };
 
-/* ---------- папір ---------- */
+/* ---------- папір: рівний тон ---------- */
 let paperKey = '', paperData = null;
-const paper = (W, H, s) => {
+const paper = (W, H) => {
   const key = [W, H, st.paper].join(); if (key === paperKey) return paperData;
-  const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d', { willReadFrequently: true }), b = PAPERS[st.paper].c;
-  x.fillStyle = `rgb(${b})`; x.fillRect(0, 0, W, H);
-  const r = seed(77); x.lineCap = 'round';
-  for (let i = 0; i < 2600; i++) { let px = r() * W, py = r() * H, t = r() * 6.3; const L = (20 + r() * 90) * s, q = (r() - .5) * .5;
-    x.strokeStyle = i % 3 ? `rgba(255,246,228,${.1 + r() * .22})` : `rgba(96,60,36,${.08 + r() * .2})`; x.lineWidth = Math.max(.5, (1.6 + r() * 2.4) * s);
-    x.beginPath(); x.moveTo(px, py); for (let k = 0; k < 4; k++) { t += q; px += Math.cos(t) * L / 4; py += Math.sin(t) * L / 4; x.lineTo(px, py); } x.stroke(); }
-  const im = x.getImageData(0, 0, W, H), d = im.data;
-  for (let y = 0, p = 0; y < H; y++) for (let X = 0; X < W; X++, p += 4) { const u = X / s, v = y / s, k = at(nD, u / 9, v / 9) * 6 + at(nA, u / 7, v / 7) * 3 + sm(nE, u / 3.1, v / 3.1) * 7;
-    d[p] += k; d[p + 1] += k; d[p + 2] += k * 1.1; }
+  const im = new ImageData(W, H), b = PAPERS[st.paper].c;
+  new Uint32Array(im.data.buffer).fill(255 << 24 | b[2] << 16 | b[1] << 8 | b[0]);
   paperKey = key; return paperData = im; };
 
 /* ---------- напис ---------- */
@@ -100,18 +93,17 @@ const drawInk = (x, P) => {
   let y = (y0 + bottom) / 2 - ((L.length - 1) * LH * F) / 2 + F * .35;
   L.forEach((l, i) => { x.fillStyle = i % 2 ? c2 : c1; line(x, l, cx, y); y += LH * F; }); };
 
-/* ---------- друк: рве краї фарби й додає пропуски, як у плаского друку ---------- */
+/* ---------- друк: ледь нерівні краї, як у плаского друку; фарба суцільна ---------- */
 const print = (cv, long) => {
   const P = PATTERNS[st.frame], s = long / Math.max(P.w, P.h), W = Math.round(P.w * s), H = Math.round(P.h * s);
   const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d', { willReadFrequently: true }); x.scale(s, s); drawInk(x, P);
-  const a = x.getImageData(0, 0, W, H).data, pp = paper(W, H, s), out = new ImageData(new Uint8ClampedArray(pp.data), W, H), o = out.data;
+  const a = x.getImageData(0, 0, W, H).data, pp = paper(W, H), out = new ImageData(new Uint8ClampedArray(pp.data), W, H), o = out.data;
   for (let y = 0, p = 0; y < H; y++) for (let X = 0; X < W; X++, p += 4) {
     const u = X / s, v = y / s;
     const dx = (sm(nA, u / 3.4, v / 3.4) * 3.6 + sm(nC, u / 3.7, v / 3.7) * 1.8) * s, dy = (sm(nB, u / 3.4, v / 3.4) * 3.6 + sm(nC, v / 3.7 + 90, u / 3.7) * 1.8) * s;
     const sx = Math.round(X + dx), sy = Math.round(y + dy); if (sx < 0 || sy < 0 || sx >= W || sy >= H) continue;
     const q = (sy * W + sx) * 4, al = a[q + 3]; if (!al) continue;
-    const g = sm(nE, u / 4.6, v / 4.6) + at(nD, u / 5, v / 5) * .4 + sm(nC, u / 4.1, v / 4.1) * .5; // зерно
-    let k = al / 255 * (.95 - .62 * Math.min(1, Math.max(0, (g - .62) * 3.2)));
+    const k = al / 255;
     const t = 1 + at(nD, u / 11, v / 11) * .05;
     for (let i = 0; i < 3; i++) o[p + i] = o[p + i] * (1 - k) + a[q + i] * t * k;
   }
