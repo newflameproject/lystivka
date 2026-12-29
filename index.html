@@ -110,7 +110,8 @@ nav a:hover span,nav a[aria-current] span{border-color:var(--ink)}
 </main>
 
 <style>
-#shryft{--blue:#1f5670;--cherry:#7d2b48;--peach:#edd2b8;--ochre:#c99556;margin-top:18px}
+#shryft{--blue:#1f5670;--cherry:#7d2b48;--peach:#edd2b8;--ochre:#c99556}
+#top[data-page=shryft] header{background:#7d2b48;color:#edd2b8;padding-bottom:18px;--ink:#edd2b8}
 #shryft>section{padding:clamp(48px,9vh,110px) max(16px,4vw)}
 #shryft .cap{max-width:58ch;margin-inline:auto}
 #shryft h3{font:400 clamp(20px,2.55vw,33px)/1.15 Myron,monospace;margin:0 0 16px}
@@ -380,7 +381,7 @@ $('life').innerHTML = LIFE.map(([y, t]) => `<li><span>${y}</span><span>${t}</spa
 const TITLES = { home: 'Різдвяна листівка', lystivky: 'Листівки Мирона Левицького', shryft: 'Шрифт „Мирон”' };
 const route = () => { if (location.hash === '#dyzainer') return location.replace('#lystivky'); const id = TITLES[location.hash.slice(1)] ? location.hash.slice(1) : 'home'; for (const p of document.querySelectorAll('.page')) p.hidden = p.id !== id;
   $('nav-home').hidden = id === 'home'; for (const a of document.querySelectorAll('nav a')) a.getAttribute('href') === '#' + id ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current');
-  document.title = TITLES[id]; scrollTo(0, 0); lift = 0; $('sheet').style.transform = ''; sizes(); if (id === 'home') draw(); if (id === 'shryft') document.fonts.load('60px Myron', 'Мирон').then(showUse, showUse); };
+  document.title = TITLES[id]; $('top').dataset.page = id; scrollTo(0, 0); lift = 0; $('sheet').style.transform = ''; sizes(); if (id === 'home') draw(); if (id === 'shryft') document.fonts.load('60px Myron', 'Мирон').then(showUse, showUse); };
 addEventListener('hashchange', route);
 const ro = new ResizeObserver(draw); ro.observe($('stage'));
 
