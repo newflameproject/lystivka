@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Різдвяна листівка</title>
-<meta name="claude:search" content="Мінімалістичний сайт, де людина пише різдвяне привітання просто на листівці за мотивами листівок Мирона Левицького. Візерунок і кольори змінюють кнопки, результат зберігається як PNG. Окремі сторінки: листівки художника з його біографією, сторінка шрифту на один екран, де фон змінюється як слайди кейсу, а блок із завантаженням стоїть на місці. Листівка кольору паперу на весь екран, спершу сама друкує приклади привітань; моноширинний текст, унизу великий логотип студії New Flame.">
+<meta name="claude:search" content="Мінімалістичний сайт, де людина пише різдвяне привітання просто на листівці за мотивами листівок Мирона Левицького. Візерунок і кольори змінюють кнопки, результат зберігається як двосторонній PDF А6 для друку (зворот з місцем для адреси й марки) або як PNG. Окремі сторінки: листівки художника з його біографією, сторінка шрифту на один екран, де фон змінюється як слайди кейсу, а блок із завантаженням стоїть на місці. Листівка кольору паперу на весь екран, спершу сама друкує приклади привітань; моноширинний текст, унизу великий логотип студії New Flame.">
 <style>
 @font-face{font-family:Myron;src:url(fonts/Myron-v6-Regular.woff2) format("woff2"),url(fonts/Myron-v6-Regular.ttf) format("truetype")}
 @font-face{font-family:Plex;src:url(fonts/IBMPlexMono-Light.woff2) format("woff2");font-weight:100 900}
@@ -152,12 +152,23 @@ footer p{margin-top:clamp(14px,2vw,34px)}
 <footer><a id="studio" href="https://www.newflameproject.com/"><img src="img/new-flame.svg" width="1878" height="414" alt="New Flame"><p>Розроблено дизайн-студією New Flame у 2026</p></a></footer>
 
 <style>
-dialog{border:1px solid var(--ink);padding:20px;max-width:min(94vw,520px);background:#fff;color:var(--ink)}
-dialog::backdrop{background:#0008}
-dialog img{max-height:60vh;margin:14px auto}
+dialog{border:0;padding:clamp(18px,2.6vw,34px);width:min(94vw,980px);max-width:none;max-height:94vh;overflow:auto;background:var(--b0);color:var(--t0);text-align:center}
+dialog::backdrop{background:#1a1216b3}
+.sides{display:grid;grid-template-columns:1fr 1fr;gap:clamp(10px,1.6vw,20px);margin-bottom:20px}
+.sides canvas{width:100%;display:block}
+.sides.tall{max-width:620px;margin-inline:auto}
+#dsay{min-height:3.2em;max-width:60ch;margin-inline:auto}
+.acts{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:14px}
+.acts .btn{border-color:var(--t0);color:var(--t0);background:none}
+#dpdf{background:var(--dp);border-color:var(--dp);color:#2a2226}
+@media(hover:hover){.acts .btn:hover{background:var(--dp);border-color:var(--dp);color:#2a2226}#dpdf:hover{background:none;color:var(--t0)}}
 </style>
-<dialog id="dlg" aria-label="Готова листівка"><p>Натисніть на картинку правою кнопкою миші або утримуйте її пальцем, щоб зберегти.</p><img id="dimg" alt="Готова листівка"><button type="button" class="btn" id="dclose">Закрити</button></dialog>
-<script src="patterns-5.js"></script>
+<dialog id="dlg" aria-label="Листівка для друку">
+  <div class="sides" id="sides"><canvas id="dfront" role="img" aria-label="Лицьовий бік"></canvas><canvas id="dback" role="img" aria-label="Зворот: місце для тексту, адреси й марки"></canvas></div>
+  <p id="dsay" role="status"></p>
+  <div class="acts"><button type="button" class="btn" id="dpdf">PDF для друку</button><button type="button" class="btn" id="dpng">Лише картинка</button><button type="button" class="btn" id="dclose">Закрити</button></div>
+</dialog>
+<script src="patterns-6.js"></script>
 <script>
 {
 const $ = id => document.getElementById(id);
@@ -185,7 +196,7 @@ const CARDS = [
 // кожна рамка має кілька версій, від вузької до широкої, складених з тих самих мотивів; беремо ту, що найкраще заповнює екран
 let wide = 0;
 const pat = () => { const v = PATTERNS[st.frame].v; return v[Math.min(wide, v.length - 1)]; };
-const fitWide = (w, h) => { let best = 0; PATTERNS[st.frame].v.forEach(({ ext: [a, b, c, d] }, i) => { if (innerWidth <= 760 && c - a > d - b) return; /* на телефоні лише вертикальні */ const k = Math.min(w / (c - a), h / (d - b)), s = k * k * (c - a) * (d - b); if (s > best) { best = s; wide = i; } }); };
+const fitWide = (w, h) => { if (innerWidth <= 760) { wide = PATTERNS[st.frame].a6[1]; return; } /* на телефоні одразу та сама вертикальна листівка, що піде в друк */ let best = 0; PATTERNS[st.frame].v.forEach(({ ext: [a, b, c, d] }, i) => { const k = Math.min(w / (c - a), h / (d - b)), s = k * k * (c - a) * (d - b); if (s > best) { best = s; wide = i; } }); };
 
 // привітання, які листівка друкує сама, доки людина не почне писати
 const TALK = ['Веселих свят!', 'Мамо, з Різдвом!', 'Щедрий вечір, добрий вечір!', 'З Новим 2027 роком!', 'Миру вашому дому'];
@@ -306,13 +317,48 @@ const give = async (blob, name) => {
   if (dl) { try { await dl.save({ filename: name, data: blob }); return 'ok'; } catch (e) { return e?.code === 'declined' ? 'no' : 'fail'; } }
   if (dl === null) return 'fail';
   const u = URL.createObjectURL(blob), a = document.createElement('a'); a.href = u; a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 9e3); return 'ok'; };
-let shown = '';
-$('save').addEventListener('click', async () => { const b = $('save'); b.disabled = true; if (demo && !TALK.includes(demo.own)) hush(); say('Друкуємо…', 0); await new Promise(r => setTimeout(r, 30));
-  const P = pat(), c = document.createElement('canvas'); print(c, Math.round(2480 * P.w / Math.max(P.w, P.h))); baseKey = '';
-  const blob = await new Promise(r => c.toBlob(r, 'image/png')), res = await give(blob, 'Різдвяна листівка.png');
-  say(res === 'ok' ? 'Готово. Можна друкувати' + (P.w / P.h > 1.9 ? ' як євролистівку, 21 × 10 см' : ' до формату А5') : HINT);
-  if (res === 'fail') { if (shown) URL.revokeObjectURL(shown); $('dimg').src = shown = URL.createObjectURL(blob); $('dlg').showModal(); }
-  b.disabled = false; });
+// Листівка А6: 148 × 105 мм, у PDF ще по 3 мм під обріз з кожного боку. Телефон отримує вертикальну, комп'ютер горизонтальну
+const BLEED = 3, EDGE = 6.5; // EDGE: скільки міліметрів від краю до орнаменту
+const page = (tall, S, bleed) => { const w = tall ? 105 : 148, h = tall ? 148 : 105, c = document.createElement('canvas'); c.width = Math.round((w + 2 * bleed) * S); c.height = Math.round((h + 2 * bleed) * S); return { w, h, c, x: c.getContext('2d') }; };
+const front = (v, tall, S, bleed) => { const { w, h, c, x } = page(tall, S, bleed), F = PATTERNS[v.frame], P = F.v[F.a6[+tall]], [a, b, e, d] = P.ext, k = Math.min((w - 2 * EDGE) / (e - a), (h - 2 * EDGE) / (d - b)) * S;
+  const im = card({ ...v, wide: F.a6[+tall] }, P.w * k), z = im.width / P.w; x.fillStyle = `rgb(${PAPERS[v.paper]})`; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, Math.round(c.width / 2 - (a + e) / 2 * z), Math.round(c.height / 2 - (b + d) / 2 * z)); return c; };
+const back = (v, tall, S, bleed) => { const { w, h, c, x } = page(tall, S, bleed), mine = { ...st }, W = c.width, H = c.height, U = .05, s = S * U, m = PATTERNS[v.frame].m; Object.assign(st, v); // U: міліметрів в одиниці малюнка
+  const ink = textInks(), role = roles(), b = PAPERS[v.paper], o = new ImageData(W, H), mm = f => y => { y.scale(1 / U, 1 / U); y.translate(bleed, bleed); f(y); };
+  const L = tall ? { cut: [10, 76, 95, 76], stamp: [73, 84], rows: [[10, 97, 66], [10, 108, 66], [10, 120, 95], [10, 131, 50]], note: [52.5, 141, 'center'] }
+    : { cut: [78, 10, 78, 95], stamp: [118, 9], rows: [[86, 55, 140], [86, 66, 140], [86, 77, 140], [86, 88, 116]], note: [9, 96, 'left'] };
+  new Uint32Array(o.data.buffer).fill(255 << 24 | b[2] << 16 | b[1] << 8 | b[0]);
+  const motif = (y, cx, cy, size) => { const k = size / Math.max(m.w, m.h); y.save(); y.translate(cx - m.w * k / 2, cy - m.h * k / 2); y.scale(k, k); y.lineCap = y.lineJoin = 'round'; for (const [r, fill, wd, d] of m.l) { const p = new Path2D(d); y.fillStyle = y.strokeStyle = role[r] || ink[0]; y.lineWidth = wd * 1.15; if (fill) y.fill(p, fill === 2 ? 'evenodd' : 'nonzero'); if (wd) y.stroke(p); } y.restore(); };
+  press(o, W, H, s, [0, 0, W / s, H / s], mm(y => { const line = (...p) => { y.beginPath(); y.moveTo(p[0], p[1]); y.lineTo(p[2], p[3]); y.stroke(); }; y.lineCap = 'round'; y.strokeStyle = ink[0]; y.lineWidth = .45;
+    const [x0, y0, x1, y1] = L.cut, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, g = 9; if (tall) { line(x0, y0, cx - g, y1); line(cx + g, y0, x1, y1); } else { line(x0, y0, x1, cy - g); line(x0, cy + g, x1, y1); } motif(y, cx, cy, 11);
+    y.lineWidth = .3; for (const [a, r, e] of L.rows) line(a, r, e, r);
+    const [sx, sy] = L.stamp, sw = 22, sh = 26.4, n = 10, t = sw / n, m2 = 12; y.strokeStyle = ink[1]; y.lineWidth = .5; y.beginPath(); // зубці марки
+    y.moveTo(sx, sy); for (let i = 0; i < n; i++) y.arc(sx + (i + .5) * t, sy, t * .32, Math.PI, 0, true); y.lineTo(sx + sw, sy); for (let i = 0; i < m2; i++) y.arc(sx + sw, sy + (i + .5) * t, t * .32, -Math.PI / 2, Math.PI / 2, true); y.lineTo(sx + sw, sy + sh);
+    for (let i = n; i--;) y.arc(sx + (i + .5) * t, sy + sh, t * .32, 0, Math.PI, true); y.lineTo(sx, sy + sh); for (let i = m2; i--;) y.arc(sx, sy + (i + .5) * t, t * .32, Math.PI / 2, -Math.PI / 2, true); y.closePath(); y.stroke();
+    motif(y, sx + sw / 2, sy + sh / 2, 14); }));
+  x.putImageData(o, 0, 0); x.scale(S, S); x.translate(bleed, bleed); x.fillStyle = ink[0]; x.font = '2.5px Plex,monospace'; ['Кому', 'Куди', '', 'Індекс'].forEach((t, i) => x.fillText(t, L.rows[i][0], L.rows[i][1] - 5.4));
+  x.font = '1.95px Plex,monospace'; x.textAlign = L.note[2]; x.fillText('За мотивами листівок Мирона Левицького. New Flame, 2026', L.note[0], L.note[1]); Object.assign(st, mine); return c; };
+// PDF без сторонніх бібліотек: дві сторінки, на кожній одне зображення 400 dpi
+const pdf = async (sides, tall) => { const enc = new TextEncoder(), parts = [], at = [], pt = 72 / 25.4, w = (tall ? 105 : 148) + 2 * BLEED, h = (tall ? 148 : 105) + 2 * BLEED, f = v => +(v * pt).toFixed(3); let len = 0;
+  const put = d => { const b = typeof d === 'string' ? enc.encode(d) : d; parts.push(b); len += b.length; }, obj = (n, d) => { at[n] = len; put(`${n} 0 obj\n${d}\nendobj\n`); }, trim = `[${f(BLEED)} ${f(BLEED)} ${f(w - BLEED)} ${f(h - BLEED)}]`;
+  put('%PDF-1.7\n'); put(new Uint8Array([37, 226, 227, 207, 211, 10])); obj(1, `<</Type/Catalog/Pages 2 0 R/ViewerPreferences<</PrintScaling/None/Duplex/${tall ? 'DuplexFlipLongEdge' : 'DuplexFlipShortEdge'}>>>>`); obj(2, '<</Type/Pages/Kids[3 0 R 6 0 R]/Count 2>>');
+  for (const [i, c] of sides.entries()) { const n = 3 + i * 3, W = c.width, H = c.height; let data, filter = 'FlateDecode';
+    if (window.CompressionStream) { const a = c.getContext('2d').getImageData(0, 0, W, H).data, r = new Uint8Array(W * H * 3); for (let p = 0, q = 0; p < a.length; p += 4) { r[q++] = a[p]; r[q++] = a[p + 1]; r[q++] = a[p + 2]; } data = new Uint8Array(await new Response(new Blob([r]).stream().pipeThrough(new CompressionStream('deflate'))).arrayBuffer()); }
+    else { data = new Uint8Array(await (await new Promise(r => c.toBlob(r, 'image/jpeg', .96))).arrayBuffer()); filter = 'DCTDecode'; }
+    obj(n, `<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${f(w)} ${f(h)}]/BleedBox[0 0 ${f(w)} ${f(h)}]/TrimBox${trim}/CropBox${trim}/Resources<</XObject<</I ${n + 2} 0 R>>>>/Contents ${n + 1} 0 R>>`);
+    const s = `q ${f(w)} 0 0 ${f(h)} 0 0 cm /I Do Q`; obj(n + 1, `<</Length ${s.length}>>stream\n${s}\nendstream`);
+    at[n + 2] = len; put(`${n + 2} 0 obj\n<</Type/XObject/Subtype/Image/Width ${W}/Height ${H}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/${filter}/Length ${data.length}>>stream\n`); put(data); put('\nendstream\nendobj\n'); }
+  const x = len; put(`xref\n0 9\n0000000000 65535 f \n${at.slice(1).map(o => String(o).padStart(10, '0') + ' 00000 n \n').join('')}trailer<</Size 9/Root 1 0 R>>\nstartxref\n${x}\n%%EOF\n`); return new Blob(parts, { type: 'application/pdf' }); };
+let job = null; const dsay = t => { $('dsay').textContent = t; }, tick = () => new Promise(r => setTimeout(r, 40));
+const TIP = tall => `А6, ${tall ? '105 × 148' : '148 × 105'} мм, дві сторінки. Друкуйте з обох боків у розмірі 100%, переворот за ${tall ? 'довгим' : 'коротким'} краєм. Для друкарні вже є 3 мм під обріз.`;
+$('save').addEventListener('click', async () => { const b = $('save'); b.disabled = true; if (demo && !TALK.includes(demo.own)) hush(); const v = { ...st }, tall = innerWidth <= 760; say('Готуємо листівку…', 0); await tick();
+  try { await document.fonts.load('12px Plex', 'Кому'); job = { v, tall }; const S = Math.min(2, devicePixelRatio || 1) * (tall ? 2.9 : 3.1); for (const [id, c] of [['dfront', front(v, tall, S, 0)], ['dback', back(v, tall, S, 0)]]) { $(id).width = c.width; $(id).height = c.height; $(id).getContext('2d').drawImage(c, 0, 0); }
+    for (const p of ['--b0', '--t0']) $('dlg').style.setProperty(p, $('top').style.getPropertyValue(p)); $('dlg').style.setProperty('--dp', `rgb(${PAPERS[v.paper]})`); $('sides').classList.toggle('tall', tall); dsay(TIP(tall)); $('dlg').showModal(); }
+  finally { say(HINT); b.disabled = false; } });
+const save = (id, name, make) => $(id).addEventListener('click', async () => { const all = [$('dpdf'), $('dpng')]; all.forEach(b => b.disabled = true); dsay('Друкуємо…'); await tick(); let res = 'fail';
+  try { res = await give(await make(job.v, job.tall), name); } catch (e) {}
+  dsay(res === 'ok' ? 'Готово, файл збережено. ' + (id === 'dpdf' ? TIP(job.tall) : '') : res === 'no' ? TIP(job.tall) : 'Тут файл зберегти не вдалося. Відкрийте сайт у звичайному браузері й спробуйте ще раз.'); all.forEach(b => b.disabled = false); });
+save('dpdf', 'Різдвяна листівка А6.pdf', async (v, tall) => { const S = 400 / 25.4, a = front(v, tall, S, BLEED); await tick(); return pdf([a, back(v, tall, S, BLEED)], tall); });
+save('dpng', 'Різдвяна листівка.png', (v, tall) => new Promise(r => front(v, tall, 14, 0).toBlob(r, 'image/png')));
 $('dclose').addEventListener('click', () => $('dlg').close());
 $('shryft').addEventListener('click', async e => { const a = e.target.closest('a[download]'); if (!a || dl === undefined) return; e.preventDefault(); const h = a.getAttribute('href');
   try { const r = await fetch(h); if (!r.ok) throw 0; const res = await give(await r.blob(), h.split('/').pop()); $('fnote').textContent = res === 'ok' ? 'Шрифт збережено. Відкрийте файл, щоб установити його.' : res === 'fail' ? 'У цьому перегляді файл зберегти не можна.' : ''; }
