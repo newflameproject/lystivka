@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" id="theme" content="#edd2b8">
 <meta name="robots" content="noindex">
 <title>Різдвяна листівка</title>
 <meta name="claude:search" content="Мінімалістичний сайт, де людина пише різдвяне привітання просто на листівці за мотивами листівок Мирона Левицького. Візерунок і кольори змінюють кнопки, результат зберігається як двосторонній PDF А6 для друку (зворот з місцем для адреси й марки) або як PNG. Окремі сторінки: листівки художника з його біографією, сторінка шрифту на один екран, де фон змінюється як слайди кейсу, а блок із завантаженням стоїть на місці. Листівка кольору паперу на весь екран, спершу сама друкує приклади привітань; моноширинний текст, унизу великий логотип студії New Flame.">
@@ -11,7 +12,7 @@
 @font-face{font-family:Plex;src:url(fonts/IBMPlexMono-Light.woff2) format("woff2");font-weight:100 900}
 :root{--ink:#111;--soft:#666}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;color-scheme:light;background:#fff;color:var(--ink);font:15px/1.6 Plex,ui-monospace,Menlo,monospace;overflow-x:clip}
+body{margin:0;color-scheme:light;background:var(--sheet,#edd2b8);color:var(--ink);font:15px/1.6 Plex,ui-monospace,Menlo,monospace;overflow-x:clip}
 h1,h2{font:400 clamp(23px,3.4vw,44px)/1.15 Myron,Plex,monospace;margin:0;text-align:center;text-wrap:balance}
 p{margin:0}
 a{color:inherit;text-decoration:none}
@@ -26,7 +27,7 @@ img{display:block;max-width:100%;height:auto}
 .btn:disabled{opacity:.5}
 
 /* аркуш лежить поверх футера: гортаєш, і логотип відкривається */
-.sheet{position:sticky;top:0;z-index:1;background:#fff}
+.sheet{position:sticky;top:0;z-index:1;background:var(--sheet,#edd2b8)}
 .view{min-height:100vh;min-height:100svh;display:flex;flex-direction:column}
 header{position:relative;z-index:2;padding:18px 16px 0}
 nav{display:flex;flex-wrap:wrap;justify-content:center;gap:0 30px;font-size:13px}
@@ -86,44 +87,76 @@ nav a:hover span,#save:hover span,nav a[aria-current] span{border-color:var(--in
 </main>
 
 <style>
-.sub{padding:clamp(28px,6vh,64px) 16px clamp(48px,9vh,96px);max-width:1240px;width:100%;margin:auto;flex:1}
-.sub .lead{max-width:62ch;margin:20px auto clamp(32px,6vh,56px);text-align:center}
-#cards{display:flex;flex-wrap:wrap;justify-content:center;gap:44px 32px}
-#cards figure{margin:0;width:min(270px,calc(50% - 16px))}
-#cards figcaption{margin-top:12px;font-size:13px;line-height:1.5;text-align:center}
-#cards span{color:var(--soft);display:block}
-.bio{max-width:640px;margin:clamp(56px,11vh,110px) auto 0;text-align:center}
-.bio img{width:min(225px,60vw);margin:0 auto 28px}
-.bio h3{font:400 clamp(20px,2.55vw,33px)/1.15 Myron,monospace;margin:0 0 10px}
-.years{color:var(--soft)}
-.tale{max-width:58ch;margin:26px auto 0;font-size:14px;line-height:1.75;text-wrap:pretty}
-.tale p+p{margin-top:1.3em}
-.src{color:var(--soft);margin-top:32px}.src a{border-bottom:1px solid currentColor}
-/* сторінки: тексти й кнопки по центру, на чверть менші (дрібний текст не менше 13px) */
 #lystivky,#shryft{font-size:13px;text-align:center}
-#lystivky h2{font-size:clamp(20px,2.55vw,33px)}
-#lystivky .btn,#shryft .btn{min-height:36px;padding:6px 15px}
-@media(pointer:coarse){#lystivky .btn,#shryft .btn{min-height:44px}}
+#shryft .btn{min-height:36px;padding:6px 15px}
+@media(pointer:coarse){#shryft .btn{min-height:44px}}
+#top[data-page=lystivky]{background:#1f5670;color:#edd2b8;--ink:#edd2b8}
+/* історія: перший екран, знизу віялом виглядають листівки */
+.story{min-height:calc(100svh - 62px);display:flex;flex-direction:column;align-items:center;overflow:hidden;padding:clamp(24px,5vh,64px) 18px 0}
+.story h2{font-size:clamp(38px,min(7vw,12.5vh),112px);line-height:1.06}
+.story p{max-width:60ch;font-size:clamp(14px,1.15vw,17px);line-height:1.7;text-wrap:pretty}
+.story h2+p{margin-top:clamp(20px,3.6vh,36px)}.story p+p{margin-top:1em}
+.fan{flex:1;display:flex;justify-content:center;align-items:flex-start;width:100%;min-height:clamp(190px,30vh,340px);margin-top:clamp(28px,5.5vh,60px)}
+.fan img{width:clamp(130px,19vw,290px);flex:none;margin-inline:clamp(-46px,-2.6vw,-14px);box-shadow:0 6px 26px #0b2a3a66;transform:translateY(var(--y)) rotate(var(--r));transition:transform .9s cubic-bezier(.2,.8,.2,1);animation:rise 1s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:var(--d)}
+@keyframes rise{from{transform:translateY(120%) rotate(0)}}
+@media(hover:hover){.fan img:hover{transform:translateY(calc(var(--y) - 18px)) rotate(var(--r))}}
+@media(max-width:760px){.fan img:nth-child(1),.fan img:nth-child(5){display:none}.fan img{width:44vw;margin-inline:-6vw}}
+@media(max-width:760px){.story h2{font-size:clamp(34px,12.4vw,60px)}}
+/* галерея */
+.wall{background:#7d2b48;padding:clamp(56px,11vh,120px) clamp(16px,4.5vw,72px) clamp(64px,12vh,130px);position:relative}
+.wall>p{text-wrap:balance;margin-bottom:clamp(26px,5vh,48px)}
+#cards{display:flex;flex-wrap:wrap;justify-content:center;gap:clamp(14px,2.6vw,40px)}
+#cards button{padding:0;width:calc((100% - 3*clamp(14px,2.6vw,40px))/4);max-width:380px;cursor:zoom-in;transition:transform .35s ease}
+#cards img{width:100%;aspect-ratio:720/1006;object-fit:cover}
+@media(hover:hover){#cards button:hover{transform:translateY(-8px) rotate(-1.2deg)}}
+@media(max-width:900px){#cards button{width:calc((100% - clamp(14px,2.6vw,40px))/2)}}
+/* біографія */
+.bio{background:#edd2b8;color:#2a2226;--ink:#2a2226;padding:clamp(64px,12vh,130px) 18px clamp(72px,13vh,140px)}
+.bio h2{font-size:clamp(34px,6vw,92px);line-height:1.05;color:#7d2b48}
+.bio .years{margin-top:14px;font-size:clamp(14px,1.15vw,17px)}
+.bio>img{width:min(400px,78vw);margin:clamp(20px,4vh,44px) auto;mix-blend-mode:multiply}
+.tale{max-width:60ch;margin:0 auto;font-size:clamp(14px,1.05vw,16px);line-height:1.75;text-wrap:pretty}
+.tale p+p{margin-top:1.3em}
+.src{margin-top:36px}.src a{border-bottom:1px solid currentColor}
+/* перегляд зблизька */
+#look{width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;padding:0;margin:0;background:#163f53;color:#edd2b8;--ink:#edd2b8;overflow:hidden;font-size:13px}
+#look[open]{display:grid;grid-template-rows:minmax(0,1fr) auto}
+#pane{overflow:auto;display:grid;place-items:center;overscroll-behavior:contain;scrollbar-width:none;touch-action:pan-x pan-y pinch-zoom}#pane::-webkit-scrollbar{display:none}
+#pane img{max-width:calc(100vw - 32px);max-height:calc(100dvh - 118px);width:auto;height:auto;margin:16px auto;cursor:zoom-in}
+#pane.in{place-items:start}#pane.in img{max-width:none;max-height:none;width:var(--w);margin:0;cursor:zoom-out}
+.bar{display:grid;grid-template-columns:1fr minmax(0,auto) 1fr;align-items:center;gap:14px;padding:12px clamp(14px,3vw,36px) 16px}
+.bar p{text-align:center;line-height:1.45;min-height:2.9em;display:grid;align-content:center}.bar span{display:block;opacity:.8}
+.bar button{min-height:44px;min-width:44px}.bar .go{justify-self:start;display:flex;font-size:18px}#lookx{justify-self:end}
+@media(max-width:760px){.bar{grid-template-columns:1fr 1fr;gap:4px}.bar p{grid-column:1/-1;grid-row:1}#pane img{max-height:calc(100dvh - 166px)}}
+@media(hover:hover){#lookx:hover{text-decoration:underline;text-underline-offset:4px}}
 </style>
-<main id="lystivky" class="page sub" hidden>
-  <h2>Листівки Мирона Левицького</h2>
-  <p class="lead">Різдвяні листівки повоєнних років, коли художник жив в австрійському Інсбруку. Дві-три пласкі фарби, рисунок, схожий на гравюру, і рядок колядки. На кількох поруч із підписом «Лев» стоять цифри 46 і 47.</p>
-  <div id="cards"></div>
+<main id="lystivky" class="page" hidden>
+  <section class="story">
+    <h2>Різдво далеко <br class="w">від дому</h2>
+    <p>1945 року Мирон Левицький опинився в австрійському Інсбруку, далеко від Львова. Викладав рисунок в українській гімназії, а на Різдво малював листівки.</p>
+    <p>На них усе так, як удома: колядники з козою, сніп-дідух біля святвечірнього столу, дерев’яна церква під зорями. Дві-три пласкі фарби, рисунок, схожий на гравюру, і рядок колядки. У кутку коротке «Лев», а на кількох ще й цифри, 46 або 47.</p>
+    <div class="fan" aria-hidden="true"><img src="img/hospodar.jpg" alt="" style="--r:-13deg;--y:46px;--d:.1s"><img src="img/koliada.jpg" alt="" style="--r:-6deg;--y:16px;--d:.2s"><img src="img/zori.jpg" alt="" style="--r:1deg;--y:4px;--d:.3s"><img src="img/nebo.jpg" alt="" style="--r:7deg;--y:18px;--d:.4s"><img src="img/hlian.jpg" alt="" style="--r:14deg;--y:50px;--d:.5s"></div>
+  </section>
+  <section class="wall">
+    <p>Натисніть на листівку, щоб роздивитися її зблизька</p>
+    <div id="cards"></div>
+  </section>
   <section class="bio">
+    <h2>Мирон Левицький</h2>
+    <p class="years">1913–1993</p>
     <img src="img/portrait.png" width="655" height="740" alt="Лінійний портрет бородатого чоловіка в окулярах і підпис Мирона Левицького">
-    <div>
-      <h3>Мирон Левицький</h3>
-      <p class="years">1913–1993</p>
-      <div class="tale">
-        <p>Він починав у Львові. Учився в мистецькій школі Олекси Новаківського, потім у Краківській академії мистецтв, а далі оформлював книжки й видавав журнал «Ми і світ».</p>
-        <p>Війна змінила все. Левицький працював художником у музеї та видавництві, був військовим кореспондентом газети дивізії «Галичина», а 1945 року опинився в австрійському Інсбруку. Там він викладав рисунок в українській гімназії й підписував різдвяні листівки коротким «Лев».</p>
-        <p>На цих листівках Різдво таке, як удома: колядники з козою, сніп-дідух біля святвечірнього столу, дерев’яна церква під зорями.</p>
-        <p>1949 року він переїхав до Канади. Оформив понад 300 книжок і журналів, розписав десять українських церков у Канаді й Австралії, показував картини в Парижі, Торонто й Нью‑Йорку. А 1991 року його виставка відкрилася у Львові, там, де все починалося.</p>
-      </div>
-      <p class="src">За <a href="https://www.encyclopediaofukraine.com/pages/L/E/LevytskyMyron.htm">Encyclopedia of Ukraine</a> та <a href="https://esu.com.ua/pdf/file/53789.pdf">Енциклопедією сучасної України</a></p>
+    <div class="tale">
+      <p>Він починав у Львові. Учився в мистецькій школі Олекси Новаківського, потім у Краківській академії мистецтв, а далі оформлював книжки й видавав журнал «Ми і світ».</p>
+      <p>Війна змінила все. Левицький працював художником у музеї та видавництві, був військовим кореспондентом газети дивізії «Галичина», а після війни жив і викладав в Інсбруку.</p>
+      <p>1949 року він переїхав до Канади. Оформив понад 300 книжок і журналів, розписав десять українських церков у Канаді й Австралії, показував картини в Парижі, Торонто й Нью‑Йорку. А 1991 року його виставка відкрилася у Львові, там, де все починалося.</p>
     </div>
+    <p class="src">За <a href="https://www.encyclopediaofukraine.com/pages/L/E/LevytskyMyron.htm">Encyclopedia of Ukraine</a> та <a href="https://esu.com.ua/pdf/file/53789.pdf">Енциклопедією сучасної України</a></p>
   </section>
 </main>
+<dialog id="look" aria-label="Листівка зблизька">
+  <div id="pane"><img id="lookimg" alt=""></div>
+  <div class="bar"><div class="go"><button type="button" id="lookp" aria-label="Попередня листівка">←</button><button type="button" id="lookn" aria-label="Наступна листівка">→</button></div><p id="lookt" aria-live="polite"></p><button type="button" id="lookx">Закрити</button></div>
+</dialog>
 
 <style>
 #top[data-page=shryft] header{background:#7d2b48;color:#edd2b8;padding-bottom:10px;padding-top:10px;--ink:#edd2b8}
@@ -149,11 +182,11 @@ nav a:hover span,#save:hover span,nav a[aria-current] span{border-color:var(--in
 </div><div id="gap"></div></div>
 
 <style>
-footer{position:fixed;inset:auto 0 0;z-index:0;padding:clamp(20px,2vw,36px) 1.2vw clamp(20px,2.4vw,44px);text-align:center}
-footer img{width:100%}
+footer{background:#7d2b48;color:#edd2b8;--ink:#edd2b8;position:fixed;inset:auto 0 0;z-index:0;padding:clamp(20px,2vw,36px) 1.2vw clamp(20px,2.4vw,44px);text-align:center}
+footer i{display:block;width:100%;aspect-ratio:1878/414;background:currentColor;-webkit-mask:url(img/new-flame.svg) center/100% 100% no-repeat;mask:url(img/new-flame.svg) center/100% 100% no-repeat}
 footer p{margin-top:clamp(14px,2vw,34px)}
 </style>
-<footer><a id="studio" href="https://www.newflameproject.com/"><img src="img/new-flame.svg" width="1878" height="414" alt="New Flame"><p>Розроблено дизайн-студією New Flame у 2026</p></a></footer>
+<footer><a id="studio" href="https://www.newflameproject.com/"><i role="img" aria-label="New Flame"></i><p>Розроблено дизайн-студією New Flame у 2026</p></a></footer>
 
 <style>
 dialog{border:0;padding:clamp(18px,2.6vw,34px);width:min(94vw,980px);max-width:none;max-height:94vh;overflow:auto;background:var(--b0);color:var(--t0);text-align:center}
@@ -267,7 +300,7 @@ const draw = () => { cancelAnimationFrame(pend); pend = requestAnimationFrame(()
   const r = $('stage').getBoundingClientRect(); if (r.width < 40 || r.height < 40) return; fitWide(r.width, r.height); const P = pat();
   const [ex0, ey0, ex1, ey1] = P.ext, k = Math.min(r.width / (ex1 - ex0), r.height / (ey1 - ey0)), cw = Math.round(P.w * k);
   const W = $('wrap').style; W.width = cw + 'px'; W.height = Math.round(P.h * k) + 'px'; W.left = (r.width - (ex0 + ex1) * k) / 2 + 'px'; W.top = (r.height - (ey0 + ey1) * k) / 2 + 'px';
-  $('top').style.setProperty('--paper', `rgb(${PAPERS[st.paper]})`);
+  $('top').style.setProperty('--paper', `rgb(${PAPERS[st.paper]})`); tint(`rgb(${PAPERS[st.paper]})`);
   [...PALETTES[st.pal].c].sort((a, b) => lum(rgb(a)) - lum(rgb(b))).slice(0, 2).forEach((h, i) => { $('top').style.setProperty('--b' + i, h); $('top').style.setProperty('--t' + i, lum(rgb(h)) > .18 ? '#111' : '#fff'); });
   const g = print($('card'), Math.round(Math.min(cw * Math.min(2, devicePixelRatio || 1), Math.max(cw, 2200)))), t = $('msg').style, c = textInks()[0];
   t.left = g.x0 * k + 'px'; t.width = g.w * k + 'px'; t.top = g.y0 * k + 'px'; t.height = g.h * k + 'px'; t.paddingTop = Math.max(0, g.top * k) + 'px'; t.fontSize = g.f * k + 'px'; t.caretColor = c; t.setProperty('--ph', c + '70'); 
@@ -422,12 +455,27 @@ const rs = new ResizeObserver(sizes); rs.observe($('sheet')); rs.observe(ft); ad
 ft.addEventListener('focusin', () => scrollTo(0, document.documentElement.scrollHeight));
 
 /* ---------- сторінки ---------- */
-$('cards').innerHTML = CARDS.map(([f, t, d]) => `<figure><img src="img/${f}.jpg" width="720" alt="Листівка Мирона Левицького «${t}»"><figcaption>${t}<span>${d}</span></figcaption></figure>`).join('');
+$('cards').innerHTML = CARDS.map(([f, t], i) => `<button type="button" data-i="${i}" aria-label="Роздивитися листівку «${t}»"><img src="img/${f}.jpg" width="720" height="1006" loading="lazy" alt="Листівка Мирона Левицького «${t}»"></button>`).join('');
+// перегляд зблизька: натиснути, щоб збільшити; збільшену листівку миша веде за собою, палець гортає
+let at7 = 0; const pane = $('pane'), big = $('lookimg');
+const zoom = (on, e) => { if (on === pane.classList.contains('in')) return; const r = big.getBoundingClientRect(), fx = e ? (e.clientX - r.left) / r.width : .5, fy = e ? (e.clientY - r.top) / r.height : .5;
+  if (on) pane.style.setProperty('--w', Math.round(Math.max(r.width * 2.2, pane.clientWidth * 1.02)) + 'px'); pane.classList.toggle('in', on); if (on) { pane.scrollLeft = fx * big.offsetWidth - pane.clientWidth / 2; pane.scrollTop = fy * big.offsetHeight - pane.clientHeight / 2; } };
+const look = i => { at7 = (i + CARDS.length) % CARDS.length; const [f, t, d] = CARDS[at7]; zoom(false); big.src = `img/${f}.jpg`; const b = new Image(), me = at7; b.onload = () => { if (me === at7) big.src = b.src; }; b.src = `img/big/${f}.jpg`; big.alt = `Листівка Мирона Левицького «${t}»`; $('lookt').textContent = t; const s = document.createElement('span'); s.textContent = d; $('lookt').append(s); };
+$('cards').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { look(+b.dataset.i); $('look').showModal(); } });
+big.addEventListener('click', e => zoom(!pane.classList.contains('in'), e));
+pane.addEventListener('click', e => { if (e.target === pane) $('look').close(); });
+pane.addEventListener('pointermove', e => { if (e.pointerType !== 'mouse' || !pane.classList.contains('in')) return; const r = pane.getBoundingClientRect(), m = v => Math.min(1, Math.max(0, (v - .1) / .8)); pane.scrollLeft = m((e.clientX - r.left) / r.width) * (pane.scrollWidth - r.width); pane.scrollTop = m((e.clientY - r.top) / r.height) * (pane.scrollHeight - r.height); });
+let tx = null; pane.addEventListener('touchstart', e => { tx = e.touches.length === 1 && !pane.classList.contains('in') ? e.touches[0].clientX : null; }, { passive: true });
+pane.addEventListener('touchend', e => { if (tx === null) return; const d = e.changedTouches[0].clientX - tx; if (Math.abs(d) > 50) look(at7 + (d < 0 ? 1 : -1)); });
+$('lookp').addEventListener('click', () => look(at7 - 1)); $('lookn').addEventListener('click', () => look(at7 + 1)); $('lookx').addEventListener('click', () => $('look').close());
+$('look').addEventListener('keydown', e => { if (e.key === 'ArrowLeft') look(at7 - 1); if (e.key === 'ArrowRight') look(at7 + 1); });
+$('look').addEventListener('close', () => zoom(false));
 
+const tint = c => { document.documentElement.style.setProperty('--sheet', c); $('theme').content = c; };
 const TITLES = { home: 'Різдвяна листівка', lystivky: 'Листівки Мирона Левицького', shryft: 'Шрифт „Мирон”' };
 const route = () => { if (location.hash === '#dyzainer') return location.replace('#lystivky'); const id = TITLES[location.hash.slice(1)] ? location.hash.slice(1) : 'home'; for (const p of document.querySelectorAll('.page')) p.hidden = p.id !== id;
   $('nav-home').hidden = id === 'home'; $('save').hidden = id !== 'home'; for (const a of document.querySelectorAll('nav a')) a.getAttribute('href') === '#' + id ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current');
-  document.title = TITLES[id]; $('top').dataset.page = id; scrollTo(0, 0); lift = 0; $('sheet').style.transform = ''; sizes(); if (id === 'home') draw(); if (id === 'shryft') play(); else stop(); };
+  document.title = TITLES[id]; $('top').dataset.page = id; scrollTo(0, 0); lift = 0; $('sheet').style.transform = ''; sizes(); if (id !== 'home') tint(id === 'lystivky' ? '#1f5670' : '#7d2b48'); if (id === 'home') draw(); if (id === 'shryft') play(); else stop(); };
 addEventListener('hashchange', route);
 const ro = new ResizeObserver(draw); ro.observe($('stage'));
 
