@@ -170,14 +170,24 @@ nav a:hover span,#save:hover span,nav a[aria-current] span{border-color:var(--in
 .keep p{text-wrap:balance}
 .keep .btn{margin-top:18px;background:#edd2b8;border-color:#edd2b8;color:#7d2b48}
 @media(hover:hover){#shryft .keep .btn:hover{background:none;color:#edd2b8}}
+#thanks{outline:0;animation:thanks .6s ease}#thanks p+p{margin-top:.7em}@keyframes thanks{from{opacity:0;transform:translateY(8px)}}
+.keep .again{display:table;margin:14px auto 0;border-bottom:1px solid currentColor}
 #fnote{margin-top:12px}#fnote:empty{display:none}
 </style>
 <main id="shryft" class="page" hidden>
   <h2 class="hid2">Шрифт Myron</h2>
   <canvas id="film" aria-hidden="true"></canvas>
   <div class="keep">
-    <p>Святковий шрифт для заголовків, листівок і плакатів. Зроблений за мотивами написів, які Мирон Левицький малював на різдвяних листівках 1940-х.</p>
-    <a class="btn" href="fonts/Myron.otf" download>Завантажити шрифт</a>
+    <div id="ask">
+      <p>Святковий шрифт для заголовків, листівок і плакатів. Зроблений за мотивами написів, які Мирон Левицький малював на різдвяних листівках 1940-х.</p>
+      <a class="btn" href="fonts/Myron.otf" download>Завантажити шрифт</a>
+    </div>
+    <div id="thanks" hidden tabindex="-1">
+      <p>Дякуємо, що завантажили Myron!</p>
+      <p>За шрифт можна віддячити донатом на банку наших друзів з Repower. Вони займаються психологічним відновленням військових медиків.</p>
+      <a class="btn" href="https://send.monobank.ua/jar/6sp8oNSt7r" target="_blank" rel="noopener">Віддячити донатом</a>
+      <a class="again" href="fonts/Myron.otf" download>Завантажити ще раз</a>
+    </div>
     <p id="fnote" role="status"></p>
   </div>
 </main>
@@ -401,8 +411,10 @@ const save = (id, name, make) => $(id).addEventListener('click', async () => { c
 save('dpdf', 'Різдвяна листівка А6.pdf', async (v, tall) => { const S = 400 / 25.4, a = front(v, tall, S, BLEED); await tick(); return pdf([a, back(v, tall, S, BLEED)], tall); });
 save('dpng', 'Різдвяна листівка.png', (v, tall) => new Promise(r => front(v, tall, 14, 0).toBlob(r, 'image/png')));
 $('dclose').addEventListener('click', () => $('dlg').close());
-$('shryft').addEventListener('click', async e => { const a = e.target.closest('a[download]'); if (!a || dl === undefined) return; e.preventDefault(); const h = a.getAttribute('href');
-  try { const r = await fetch(h); if (!r.ok) throw 0; const res = await give(await r.blob(), h.split('/').pop()); $('fnote').textContent = res === 'ok' ? 'Шрифт збережено. Відкрийте файл, щоб установити його.' : res === 'fail' ? 'У цьому перегляді файл зберегти не можна.' : ''; }
+// після завантаження блок пропонує віддячити донатом
+const thanks = () => { if (!$('thanks').hidden) return; $('ask').hidden = true; $('thanks').hidden = false; $('thanks').focus({ preventScroll: true }); };
+$('shryft').addEventListener('click', async e => { const a = e.target.closest('a[download]'); if (!a) return; if (dl === undefined) { if (a.closest('#ask')) setTimeout(thanks, 500); return; } e.preventDefault(); const h = a.getAttribute('href');
+  try { const r = await fetch(h); if (!r.ok) throw 0; const res = await give(await r.blob(), h.split('/').pop()); if (res === 'ok') thanks(); $('fnote').textContent = res === 'fail' ? 'У цьому перегляді файл зберегти не можна.' : ''; }
   catch (x) { $('fnote').textContent = 'Не вдалося завантажити шрифт. Спробуйте ще раз.'; } });
 
 /* ---------- сторінка шрифту ---------- */
@@ -501,7 +513,7 @@ const tint = c => { document.documentElement.style.setProperty('--sheet', c); $(
 const TITLES = { home: 'Різдвяна листівка', lystivky: 'Листівки Мирона Левицького', shryft: 'Шрифт Myron' };
 const route = () => { if (location.hash === '#dyzainer') return location.replace('#lystivky'); const id = TITLES[location.hash.slice(1)] ? location.hash.slice(1) : 'home'; for (const p of document.querySelectorAll('.page')) p.hidden = p.id !== id;
   $('nav-home').hidden = id === 'home'; $('save').hidden = id !== 'home'; for (const a of document.querySelectorAll('nav a')) a.getAttribute('href') === '#' + id ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current');
-  document.title = TITLES[id]; $('top').dataset.page = id; scrollTo(0, 0); lift = 0; $('sheet').style.transform = ''; sizes(); if (id === 'lystivky') tint('#1f5670'); document.querySelector('header').style.removeProperty('--ink'); if (id === 'home') draw(); if (id === 'shryft') play(); else stop(); };
+  document.title = TITLES[id]; $('top').dataset.page = id; scrollTo(0, 0); lift = 0; $('sheet').style.transform = ''; sizes(); if (id === 'lystivky') tint('#1f5670'); document.querySelector('header').style.removeProperty('--ink'); if (id === 'home') draw(); if (id === 'shryft') { $('ask').hidden = false; $('thanks').hidden = true; $('fnote').textContent = ''; play(); } else stop(); };
 addEventListener('hashchange', route);
 const ro = new ResizeObserver(draw); ro.observe($('stage'));
 
