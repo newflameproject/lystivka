@@ -427,7 +427,7 @@ const cl = v => Math.min(1, Math.max(0, v)), prog = (t, from, len) => cl((t - fr
 const fit = (L, w, h, lead = 1.12) => { setFont(meas, 100); const m = Math.max(...L.map(l => { const q = meas.measureText(l); return Math.max(q.width, q.actualBoundingBoxRight + q.actualBoundingBoxLeft); })); return Math.min(w / m * 100, h / ((L.length - 1) * lead + .95)); };
 // місце кожної літери з урахуванням кернінгу
 const glyphs = (l, f) => { setFont(meas, f); const w = meas.measureText(l).width; return { w, at: [...l].map((c, i) => meas.measureText(l.slice(0, i + 1)).width - meas.measureText(c).width) }; };
-const lineY = (n, f, H, lead = 1.12) => i => (H - ((n - 1) * lead * f + .7 * f)) / 2 + .7 * f + i * lead * f; // центр усього екрана, меню не враховуємо
+const lineY = (n, f, H, lead = 1.12) => i => (H - ((n - 1) * lead * f + .7 * f)) / 2 - H * .02 + .7 * f + i * lead * f; // оптичний центр усього екрана: трохи вище середини, меню не враховуємо
 const pics = CARDS.map(() => null); let asked = false;
 const askPics = () => { if (asked) return; asked = true; CARDS.forEach(([f], i) => { const m = new Image(); m.onload = () => { pics[i] = m; }; m.src = `img/${f}.jpg`; }); };
 // відбиток: малюнок із такими самими нерівними краями, як на листівці; робимо один раз і тримаємо в пам'яті
@@ -467,8 +467,9 @@ const FILM = [
     [...'Мирон'].forEach((c, i) => { const a = io(prog(t, .5 + i * .3, 2.4)), b = io(prog(t, 2.3 + i * .3, 1.3)), X = x0 + g.at[i], len = f * 4.6; if (a <= 0) return; if (b < 1) { x.setLineDash([len, len]); x.lineDashOffset = len * (1 - a); x.strokeText(c, X, y); x.setLineDash([]); }
       if (b > 0) { x.save(); x.beginPath(); const h = 1.3 * f * b; x.rect(X - f, y + .25 * f - h, 3 * f, h); x.clip(); inkText(x, c, X, y, f, C.cherry, i * 17); x.restore(); } }); } },
   // абетка: рядки пливуть назустріч
-  { bg: C.blue, ink: C.peach, len: 8, draw(x, W, H, t, top) { const R = W > H ? ['АБВГҐДЕЄЖЗИ', 'ІЇЙКЛМНОПРС', 'ТУФХЦЧШЩЬЮЯ'] : ['АБВГҐДЕ', 'ЄЖЗИІЇЙ', 'КЛМНОПР', 'СТУФХЦЧ', 'ШЩЬЮЯ'], h = (H - top) / R.length, f = h * .92; setFont(x, f); x.textAlign = 'left';
-    R.forEach((s, r) => { const u = glyphs(s + s[0], f).at[s.length], dir = r % 2 ? 1 : -1, v = f * .34, go = (1 - out3(prog(t, .1 + r * .18, 1.6))) * W * -dir; let o = ((dir * t * v) % u + u) % u - u; x.fillStyle = r % 2 ? C.ochre : C.peach; for (let X = o - u; X < W + u; X += u) x.fillText(s, X + go, top + h * r + h * .5 + f * .33); }); } },
+  { bg: C.blue, ink: C.peach, len: 8, draw(x, W, H, t, top) { const R = W > H ? ['АБВГҐДЕЄЖЗИ', 'ІЇЙКЛМНОПРС', 'ТУФХЦЧШЩЬЮЯ'] : ['АБВГҐДЕ', 'ЄЖЗИІЇЙ', 'КЛМНОПР', 'СТУФХЦЧ', 'ШЩЬЮЯ'], n = R.length, edge = top + 6, f = (H - 2 * edge) / (.7 + (n - 1) * 1.09), h = f * 1.09; setFont(x, f); // поля зверху й знизу однакові
+    x.textAlign = 'left';
+    R.forEach((s, r) => { const u = glyphs(s + s[0], f).at[s.length], dir = r % 2 ? 1 : -1, v = f * .34, go = (1 - out3(prog(t, .1 + r * .18, 1.6))) * W * -dir; let o = ((dir * t * v) % u + u) % u - u; x.fillStyle = r % 2 ? C.ochre : C.peach; for (let X = o - u; X < W + u; X += u) x.fillText(s, X + go, edge + .7 * f + h * r); }); } },
   // вітання: літери виростають з рядка
   { bg: C.cream, ink: C.dark, len: 7, draw(x, W, H, t, top) { const L = W > H ? ['Щедрий вечір,', 'добрий вечір!'] : ['Щедрий', 'вечір,', 'добрий', 'вечір!'], f = fit(L, W * .9, (H - 2 * top) * .92, 1.3); rise(x, L, f, lineY(L.length, f, H, 1.3), W, t - .5, .11, i => (W > H ? i : i >> 1) % 2 ? C.cherry : C.blue); } },
   // плитки: літери змінюють одна одну хвилею
