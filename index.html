@@ -217,7 +217,7 @@ dialog::backdrop{background:#1a1216b3}
   <p id="dsay" role="status"></p>
   <div class="acts"><button type="button" class="btn" id="dpdf">PDF для друку</button><button type="button" class="btn" id="dpng">Лише картинка</button><button type="button" class="btn" id="dclose">Закрити</button></div>
 </dialog>
-<script src="patterns-7.js"></script>
+<script src="patterns-8.js"></script>
 <script>
 {
 const $ = id => document.getElementById(id);
@@ -430,8 +430,27 @@ const glyphs = (l, f) => { setFont(meas, f); const w = meas.measureText(l).width
 const lineY = (n, f, H, lead = 1.12) => i => (H - ((n - 1) * lead * f + .7 * f)) / 2 + .7 * f + i * lead * f; // центр усього екрана, меню не враховуємо
 const pics = CARDS.map(() => null); let asked = false;
 const askPics = () => { if (asked) return; asked = true; CARDS.forEach(([f], i) => { const m = new Image(); m.onload = () => { pics[i] = m; }; m.src = `img/${f}.jpg`; }); };
-const rise = (x, L, f, y, W, t, step, color) => { let n = 0; L.forEach((l, i) => { const g = glyphs(l, f), x0 = (W - g.w) / 2; x.save(); x.beginPath(); x.rect(0, y(i) - 1.02 * f, W, 1.27 * f); x.clip(); setFont(x, f); x.textAlign = 'left'; x.fillStyle = color(i); // літери виростають з-під рядка вздовж нахилу
-  [...l].forEach((c, k) => { const p = out3(prog(t, n++ * step, .95)), d = (1 - p) * 1.3 * f; if (p > 0) x.fillText(c, x0 + g.at[k] - d * LEAN, y(i) + d); }); x.restore(); }); };
+// відбиток: малюнок із такими самими нерівними краями, як на листівці; робимо один раз і тримаємо в пам'яті
+const plates = new Map();
+const plate = (key, w, h, s, paint, shift = 0) => { key += `|${w}|${h}|${s.toFixed(4)}`; let c = plates.get(key); if (c) return c; if (plates.size > 160) plates.clear();
+  const W = Math.ceil(w * s), H = Math.ceil(h * s), a = document.createElement('canvas'); a.width = W; a.height = H; const x = a.getContext('2d', { willReadFrequently: true }); x.setTransform(s, 0, 0, s, 0, 0); paint(x);
+  const A = new Uint32Array(x.getImageData(0, 0, W, H).data.buffer), o = new ImageData(W, H), O = new Uint32Array(o.data.buffer);
+  for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) { const u = i / s + shift, v = j / s + shift, sx = Math.round(i + (sm(nA, u / 3.4, v / 3.4) * 3.6 + sm(nC, u / 3.7, v / 3.7) * 1.8) * s), sy = Math.round(j + (sm(nB, u / 3.4, v / 3.4) * 3.6 + sm(nC, v / 3.7 + 90, u / 3.7) * 1.8) * s); if (sx >= 0 && sy >= 0 && sx < W && sy < H) O[j * W + i] = A[sy * W + sx]; }
+  c = document.createElement('canvas'); c.width = W; c.height = H; c.getContext('2d').putImageData(o, 0, 0); plates.set(key, c); return c; };
+// напис або літера з відбитком; кегль 300 відповідає розміру на листівці
+const inkText = (x, l, X, Y, f, color, shift = 0) => { const s = f / 300 * x.getTransform().a, w = glyphs(l, 300).w + 260, c = plate(`t${l}${color}${shift}`, w, 480, s, y => { setFont(y, 300); y.textAlign = 'left'; y.fillStyle = color; y.fillText(l, 130, 330); }, shift); x.drawImage(c, X - 130 * f / 300, Y - 330 * f / 300, c.width / x.getTransform().a, c.height / x.getTransform().a); };
+// орнамент з відбитком: лінії проростають, рух потім зупиняється. parts: [{dx, dy, e: [роль, заливка, товщина, , контур], at}]
+let veil = null;
+const grow = (x, key, w, h, X, Y, k, t, parts, col, dur = 2) => { const d = x.getTransform().a, s = k * d, pad = 24, draw = (y, all) => { y.translate(pad, pad); y.lineCap = y.lineJoin = 'round'; for (const { dx, dy, e, at } of parts) { const p = all ? 1 : io(prog(t, at, dur)); if (p <= 0) continue; y.save(); y.translate(dx, dy); y.strokeStyle = y.fillStyle = all ? col[e[0]] : '#000'; y.lineWidth = e[2] + (all ? 0 : 16);
+    if (p < 1) { y.setLineDash([1500, 1500]); y.lineDashOffset = 1500 * (1 - p); } if (e[2] || !all) y.stroke(e[4]); if (e[1]) { y.globalAlpha = p; y.fill(e[4], e[1] === 2 && all ? 'evenodd' : 'nonzero'); } y.restore(); } };
+  const c = plate(key, w + 2 * pad, h + 2 * pad, s, y => draw(y, true)), end = parts.reduce((m, p) => Math.max(m, p.at), 0) + dur; let im = c;
+  if (t <= 0) return; if (t < end) { veil ||= document.createElement('canvas'); if (veil.width !== c.width || veil.height !== c.height) { veil.width = c.width; veil.height = c.height; } const y = veil.getContext('2d'); y.setTransform(1, 0, 0, 1, 0, 0); y.globalCompositeOperation = 'source-over'; y.clearRect(0, 0, c.width, c.height); y.setTransform(s, 0, 0, s, 0, 0); draw(y, false); y.setTransform(1, 0, 0, 1, 0, 0); y.globalCompositeOperation = 'source-in'; y.drawImage(c, 0, 0); im = veil; }
+  x.drawImage(im, X - pad * k, Y - pad * k, c.width / d, c.height / d); };
+const lineArt = e => e[4] ||= new Path2D(e[3]);
+const frameParts = (id, P, spread = 1.1) => P.p.flatMap(([n, dx, dy]) => PATTERNS[id].g[n].map(e => (lineArt(e), { dx, dy, e, at: ((n * 7) % 11) / 11 * spread + cl((dx + dy + 300) / (P.w + P.h)) * .7 })));
+const fir = (x, side, cx, y, w, t, col) => { const b = PATTERNS.B.b[side], k = w / b.w; b.l.forEach(lineArt); grow(x, 'fir' + side + Object.values(col), b.w, b.h, cx - w / 2, y, k, t, b.l.map((e, i) => ({ dx: 0, dy: 0, e, at: (i % 9) * .07 + (i / b.l.length) * .5 })), col, 1.5); return b.h * k; };
+const rise = (x, L, f, y, W, t, step, color, rough = false) => { let n = 0; L.forEach((l, i) => { const g = glyphs(l, f), x0 = (W - g.w) / 2; x.save(); x.beginPath(); x.rect(rough ? -W : 0, y(i) - 1.02 * f, rough ? 3 * W : W, 1.27 * f); x.clip(); setFont(x, f); x.textAlign = 'left'; x.fillStyle = color(i); // літери виростають з-під рядка вздовж нахилу
+  [...l].forEach((c, k) => { const p = out3(prog(t, n++ * step, .95)), d = (1 - p) * 1.3 * f; if (rough && c !== ' ') { if (p > 0 || t > 90) inkText(x, c, x0 + g.at[k] - d * LEAN, y(i) + d, f, color(i), n * 13); } else if (p > 0) x.fillText(c, x0 + g.at[k] - d * LEAN, y(i) + d); }); x.restore(); }); };
 // кольори плиток: сусіди, навіть навскоси, завжди різні; верхній ряд темний, щоб читалося меню; біля блоку немає вишневого
 const TILE = [[C.blue, C.peach], [C.cherry, C.peach], [C.green, C.cream], [C.ochre, C.cherry], [C.cream, C.blue], [C.peach, C.cherry]];
 let tiled = ['', []];
@@ -440,17 +459,13 @@ const tiles = (cols, rows, bw, bh) => { const key = [cols, rows, bw, bh].join();
     const free = [0, 1, 2, 3, 4, 5].filter(i => !near.includes(i) && (r || i < 3) && !(i === 1 && r >= rows - bh && c >= cols - bw)), nice = free.filter(i => !(pale(i) && near.some(pale))); // бежевий і кремовий схожі, тому теж не поруч
     const pick = (nice.length ? nice : free).sort((a, b) => used[a] - used[b] || (a + c + r) % 6 - (b + c + r) % 6)[0]; used[pick]++; g.push(pick); }
   tiled = [key, g.map(i => TILE[i])]; return tiled[1]; };
-// стрічка узору на всю ширину: малюється від середини до країв і повільно пливе
-for (const f of 'AD') for (const e of PATTERNS[f].b.l) e[4] = new Path2D(e[3]);
-const ribbon = (x, f, W, y, h, t, col, drift = 0, flip = false) => { const b = PATTERNS[f].b, k = h / b.h, u = b.w * k, off = (((drift * t) % u) + u) % u, n = Math.ceil(W / u / 2) + 1;
-  for (let i = -n; i <= n; i++) { const X = W / 2 - u / 2 + i * u + off; if (X > W || X + u * 1.2 < 0) continue; x.save(); x.translate(X, flip ? y + h : y); x.scale(k, flip ? -k : k); x.lineCap = x.lineJoin = 'round';
-    b.l.forEach(([r, fill, wd, , path], j) => { const p = io(prog(t, Math.abs(X + u / 2 - W / 2) / W * 1.3 + (j % 6) * .09, 1.9)); if (p <= 0) return; x.strokeStyle = x.fillStyle = col[r]; x.lineWidth = wd; if (wd) { if (p < 1) { x.setLineDash([1300, 1300]); x.lineDashOffset = 1300 * (1 - p); } x.stroke(path); x.setLineDash([]); } if (fill) { x.globalAlpha = p; x.fill(path, fill === 2 ? 'evenodd' : 'nonzero'); x.globalAlpha = 1; } }); x.restore(); } };
 const FILM = [
   // назва: спершу контур, потім фарба
-  { bg: C.peach, ink: C.dark, len: 7.5, draw(x, W, H, t, top) { const f = fit(['Мирон'], W * .88, (H - 2 * top) * (W > H ? .46 : .9)), rh = W > H ? Math.min(H * .2, (H - 2 * top - .8 * f) / 2 - 30) : W * .27, gap = W > H ? H - top - 8 - rh : H / 2 + .5 * f + 34, tint2 = { teal: C.green, rust: C.ochre, plum: C.blue, paper: C.peach };
-    ribbon(x, 'D', W, H - gap - rh, rh, t - .3, tint2, W * .012); ribbon(x, 'D', W, gap, rh, t - .3, tint2, -W * .012, true);  const g = glyphs('Мирон', f), x0 = (W - g.w) / 2, y = lineY(1, f, H)(0); setFont(x, f); x.textAlign = 'left'; x.lineJoin = 'round'; x.strokeStyle = x.fillStyle = C.cherry; x.lineWidth = Math.max(1.5, f * .008);
-    [...'Мирон'].forEach((c, i) => { const a = io(prog(t, .5 + i * .3, 2.4)), b = io(prog(t, 2.3 + i * .3, 1.3)), X = x0 + g.at[i], len = f * 4.6; if (a <= 0) return; x.setLineDash([len, len]); x.lineDashOffset = len * (1 - a); x.strokeText(c, X, y); x.setLineDash([]);
-      if (b > 0) { x.save(); x.beginPath(); const h = 1.3 * f * b; x.rect(X - f, y + .25 * f - h, 3 * f, h); x.clip(); x.fillText(c, X, y); x.restore(); } }); } },
+  { rough: true, bg: C.peach, ink: C.dark, len: 7.5, draw(x, W, H, t, top) { const wide = W > H, f = fit(['Мирон'], W * .88, (H - 2 * top) * (wide ? .46 : .9)), y = lineY(1, f, H)(0), col = { teal: C.green, rust: C.cherry, plum: C.cherry, paper: C.peach }, T = PATTERNS.B.b.t, B = PATTERNS.B.b.b, up = y - .7 * f, room = wide ? up - top - 14 : H, w = Math.min(W * (wide ? .62 : .86), (wide ? room * .77 : 1e4) * T.w / T.h), th = w * T.h / T.w, bw = w * B.w / T.w, bh = bw * B.h / B.w, gap = wide ? (room - th) / 2 : f * .55;
+    fir(x, 't', W / 2, up - gap - th, w, t - .4, col); fir(x, 'b', W / 2, y + gap + (wide ? (th - bh) / 2 : 0), bw, t - .4, col); // центральні фрагменти ялинкової рамки
+    const g = glyphs('Мирон', f), x0 = (W - g.w) / 2; setFont(x, f); x.textAlign = 'left'; x.lineJoin = 'round'; x.strokeStyle = C.cherry; x.lineWidth = Math.max(1.5, f * .008);
+    [...'Мирон'].forEach((c, i) => { const a = io(prog(t, .5 + i * .3, 2.4)), b = io(prog(t, 2.3 + i * .3, 1.3)), X = x0 + g.at[i], len = f * 4.6; if (a <= 0) return; if (b < 1) { x.setLineDash([len, len]); x.lineDashOffset = len * (1 - a); x.strokeText(c, X, y); x.setLineDash([]); }
+      if (b > 0) { x.save(); x.beginPath(); const h = 1.3 * f * b; x.rect(X - f, y + .25 * f - h, 3 * f, h); x.clip(); inkText(x, c, X, y, f, C.cherry, i * 17); x.restore(); } }); } },
   // абетка: рядки пливуть назустріч
   { bg: C.blue, ink: C.peach, len: 8, draw(x, W, H, t, top) { const R = W > H ? ['АБВГҐДЕЄЖЗИ', 'ІЇЙКЛМНОПРС', 'ТУФХЦЧШЩЬЮЯ'] : ['АБВГҐДЕ', 'ЄЖЗИІЇЙ', 'КЛМНОПР', 'СТУФХЦЧ', 'ШЩЬЮЯ'], h = (H - top) / R.length, f = h * .92; setFont(x, f); x.textAlign = 'left';
     R.forEach((s, r) => { const u = glyphs(s + s[0], f).at[s.length], dir = r % 2 ? 1 : -1, v = f * .34, go = (1 - out3(prog(t, .1 + r * .18, 1.6))) * W * -dir; let o = ((dir * t * v) % u + u) % u - u; x.fillStyle = r % 2 ? C.ochre : C.peach; for (let X = o - u; X < W + u; X += u) x.fillText(s, X + go, top + h * r + h * .5 + f * .33); }); } },
@@ -462,10 +477,9 @@ const FILM = [
       const y0 = r ? 0 : bar - 4, hh = h - y0, f = Math.min(w * .68, hh * (r ? .68 : .82)), turn = Math.max(0, k - 1.6) / 2.1, i = Math.floor(turn), a = io(cl((turn % 1) * 2.1 / .9)), cx = (c + .5) * w, cy = r * h + y0 + hh * .5 + f * .34; x.save(); x.beginPath(); x.rect(c * w, r * h + y0, w * p, hh); x.clip(); setFont(x, f); x.textAlign = 'center'; x.fillStyle = q[1];
       const put = (m, s) => { if (f < h * .38) return; /* під меню на телефоні літері затісно */ const l = S[(n * 5 + m * 7) % S.length], b = x.measureText(l); x.fillText(l, cx - (b.actualBoundingBoxRight - b.actualBoundingBoxLeft) / 2 - s * h * LEAN, cy + s * h); }; if (k < 1.6) put(0, 0); else { put(i, -a); put(i + 1, 1 - a); } x.restore(); } } },
   // орнамент малюється лінією, усередині з'являється вітання
-  { bg: C.peach, ink: C.dark, len: 9, draw(x, W, H, t, top) { const F = PATTERNS.A, A = W * .94, B = H - 2 * top - 8; let P = F.v[0], best = 0; for (const v of F.v) { const [a, b, c, d] = v.ext, k = Math.min(A / (c - a), B / (d - b)), s = k * k * (c - a) * (d - b); if (s > best) { best = s; P = v; } }
-    const [a, b, c, d] = P.ext, k = Math.min(A / (c - a), B / (d - b)), X = W / 2 - (a + c) / 2 * k, Y = H / 2 - (b + d) / 2 * k, col = { teal: C.blue, rust: C.ochre, plum: C.cherry, paper: C.peach }; x.save(); x.translate(X, Y); x.scale(k, k); x.lineCap = x.lineJoin = 'round';
-    for (const [n, dx, dy] of P.p) F.g[n].forEach(([r, fill, wd, , path], i) => { const cx = (dx + a) / (c - a), p = io(prog(t, .4 + (n % 5) * .22 + cl(cx) * .9, 3)); if (p <= 0) return; x.save(); x.translate(dx, dy); x.strokeStyle = x.fillStyle = col[r]; x.lineWidth = wd; if (p < 1) { x.setLineDash([1500, 1500]); x.lineDashOffset = 1500 * (1 - p); } if (wd) x.stroke(path); if (fill) { x.globalAlpha = p; x.fill(path, fill === 2 ? 'evenodd' : 'nonzero'); } x.restore(); }); x.restore();
-    const [bx, by, ex, ey] = P.box, w = (ex - bx) * k, h = (ey - by) * k, L = ['Веселих', 'свят!'], f = fit(L, w * .88, h * .82, 1.2), y0 = Y + by * k + (h - 1.9 * f) / 2 + .7 * f; x.save(); x.translate(X + bx * k, 0); rise(x, L, f, i => y0 + i * 1.2 * f, w, t - 2.6, .13, i => i ? C.ochre : C.cherry); x.restore(); } },
+  { rough: true, bg: C.peach, ink: C.dark, len: 9, draw(x, W, H, t, top) { const F = PATTERNS.A, A = W * .94, B = H - 2 * top - 8; let P = F.v[0], best = 0; for (const v of F.v) { const [a, b, c, d] = v.ext, k = Math.min(A / (c - a), B / (d - b)), s = k * k * (c - a) * (d - b); if (s > best) { best = s; P = v; } }
+    const [a, b, c, d] = P.ext, k = Math.min(A / (c - a), B / (d - b)), X = W / 2 - (a + c) / 2 * k, Y = H / 2 - (b + d) / 2 * k, col = { teal: C.blue, rust: C.ochre, plum: C.cherry, paper: C.peach }; grow(x, 'A' + F.v.indexOf(P), P.w, P.h, X, Y, k, t - .4, frameParts('A', P), col, 2.6);
+    const [bx, by, ex, ey] = P.box, w = (ex - bx) * k, h = (ey - by) * k, L = ['Веселих', 'свят!'], f = fit(L, w * .88, h * .82, 1.2), y0 = Y + by * k + (h - 1.9 * f) / 2 + .7 * f; x.save(); x.translate(X + bx * k, 0); rise(x, L, f, i => y0 + i * 1.2 * f, w, t - 2.6, .13, i => i ? C.ochre : C.cherry, true); x.restore(); } },
   // від листівок Левицького до сьогодні
   { bg: C.ochre, ink: C.dark, len: 8, draw(x, W, H, t, top) { const v = 1946 + (2027 - 1946) * io(prog(t, 1, 5)), f = fit(['2027'], W * .84, (H - 2 * top) * .92), y = lineY(1, f, H)(0), w = f * .8, x0 = W / 2 - 2 * w, h = 1.15 * f; setFont(x, f); x.textAlign = 'center'; x.fillStyle = C.cherry; x.save(); x.beginPath(); x.rect(0, y - .88 * f, W, 1.06 * f); x.clip();
     for (let d = 0; d < 4; d++) { const e = 10 ** d, rest = v % e, a = d ? Math.max(0, rest - (e - 1)) : v % 1, n = Math.floor(v / e) % 10, X = x0 + (3 - d + .5) * w, s = io(a), k = out3(prog(t, .3 + (3 - d) * .15, .9)), o = (1 - k) * h; x.fillText(n, X + s * h * LEAN - o * LEAN, y - s * h + o); if (s > 0) x.fillText((n + 1) % 10, X - (1 - s) * h * LEAN, y + (1 - s) * h); } x.restore(); } },
@@ -480,19 +494,19 @@ const FILM = [
       this.deck.forEach((d, n) => { const m = pics[d.c], k = t - .7 - n * 1.15; if (!m || k <= 0) return; const p = out3(cl(k / .9)), free = Math.max(0, (H - 2 * top - ch) / 2), X = wide ? W * (.1 + d.slot * .2 + d.dx * .2) : W * (tall[d.slot][0] + d.dx * .2), Y = wide ? H / 2 + d.dy * free * .8 : H * tall[d.slot][1] + d.dy * H * .015, s = 1.28 - .28 * p;
         x.save(); x.globalAlpha = cl(k / .14); x.translate(Math.min(W - cw * .54, Math.max(cw * .54, X)), Y); x.rotate(d.a + d.from * (1 - p)); x.scale(s, s); x.shadowColor = '#0b2a3a88'; x.shadowBlur = 22 + 40 * (1 - p); x.shadowOffsetY = 5 + 26 * (1 - p); x.drawImage(m, -cw / 2, -ch / 2, cw, ch); x.restore(); }); } },
 ];
-// готуємо контури один раз
-for (const l of PATTERNS.A.g) for (const e of l) e[4] = new Path2D(e[3]);
 let reel = 0, dye = 0;
 const stop = () => { cancelAnimationFrame(reel); reel = 0; };
 const play = async () => { stop(); askPics(); const mine = ++dye; await document.fonts.load('60px Myron', 'Мирон'); if (mine !== dye || $('shryft').hidden) return;
-  const cv = $('film'), x = cv.getContext('2d'), head = document.querySelector('header'), dress = s => { head.style.setProperty('--ink', s.ink); tint(s.bg); }; let i = 0, t = 0, last = 0, prev = null; FILM.forEach(s => s.start?.()); dress(FILM[0]);
+  const cv = $('film'), x = cv.getContext('2d'), head = document.querySelector('header'), dress = s => { head.style.setProperty('--ink', s.ink); tint(s.bg); }; let i = 0, t = 0, last = 0, prev = null, warm = false; FILM.forEach(s => s.start?.()); dress(FILM[0]);
   const one = (s, sec, W, H, top) => { x.fillStyle = s.bg; x.fillRect(0, 0, W, H); x.save(); s.draw(x, W, H, sec, top); x.restore(); };
   const frame = now => { reel = requestAnimationFrame(frame); const dt = Math.min(.05, last ? (now - last) / 1000 : 0); last = now; const W = cv.clientWidth, H = cv.clientHeight; if (!W || scrollY > shH) return; const k = Math.min(devicePixelRatio || 1, 2, 2400 / W); if (cv.width !== Math.round(W * k) || cv.height !== Math.round(H * k)) { cv.width = Math.round(W * k); cv.height = Math.round(H * k); }
     const top = head.offsetHeight + 6, s = FILM[i], still = calm.matches; x.setTransform(k, 0, 0, k, 0, 0); t += dt; const w = still ? 1 : io(cl(t / WIPE));
     if (prev && w < 1) { prev.t += dt; one(prev.s, prev.t, W, H, top); x.save(); x.beginPath(); const e = -H * LEAN + (W + H * LEAN) * w; x.moveTo(-9, 0); x.lineTo(e + H * LEAN, 0); x.lineTo(e, H); x.lineTo(-9, H); x.closePath(); x.clip(); one(s, t, W, H, top); x.restore(); if (w > .5 && !prev.done) { prev.done = true; dress(s); } } // перехід іде косою лінією з тим самим нахилом
     else { if (prev && !prev.done) dress(s); prev = null; one(s, still ? 6.5 : t, W, H, top); }
-    if (t > s.len) { prev = still ? null : { s, t }; i = (i + 1) % FILM.length; t = 0; FILM[i].start?.(); if (still) dress(FILM[i]); } };
+    if (!warm && t > s.len - 1.6) { warm = true; const n = FILM[(i + 1) % FILM.length]; if (n.rough) { warmer.setTransform(k, 0, 0, k, 0, 0); n.draw(warmer, W, H, 99, top); } }
+    if (t > s.len) { warm = false; prev = still ? null : { s, t }; i = (i + 1) % FILM.length; t = 0; FILM[i].start?.(); if (still) dress(FILM[i]); } };
   reel = requestAnimationFrame(frame); };
+const warmer = document.createElement('canvas').getContext('2d');
 
 /* ---------- футер: аркуш зупиняється й підіймається повільніше, ніж гортаєш ---------- */
 const SLOW = 1.8, calm = matchMedia('(prefers-reduced-motion:reduce)'); // більше число — повільніше
